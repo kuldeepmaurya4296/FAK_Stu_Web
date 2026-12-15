@@ -63,11 +63,11 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
             ctx.closePath()
 
             if (diagPos > wave) {
-              ctx.fillStyle = `rgba(9, 10, 12, ${(0.92 * alphaScale).toFixed(3)})`
+              ctx.fillStyle = `rgba(248, 248, 248, ${(0.92 * alphaScale).toFixed(3)})`
               ctx.fill()
             }
             if (intensity > 0.02) {
-              ctx.strokeStyle = `rgba(255, 255, 255, ${(intensity * 0.52 * alphaScale).toFixed(3)})`
+              ctx.strokeStyle = `rgba(136, 8, 8, ${(intensity * 0.56 * alphaScale).toFixed(3)})`
               ctx.lineWidth = 1
               ctx.stroke()
             }

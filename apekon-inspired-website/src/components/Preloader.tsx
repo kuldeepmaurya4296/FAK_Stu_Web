@@ -26,10 +26,10 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
 
 export default function Preloader() {
   const [complete, setComplete] = useState(false)
-  const [progress, setProgress] = useState(0)
   const layerRef = useRef<HTMLDivElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const markRef = useRef<HTMLDivElement>(null)
+  const countRef = useRef<HTMLSpanElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -125,7 +125,7 @@ export default function Preloader() {
         const shimmer = 0.55 + 0.45 * Math.sin(time * 2.4 + tri.seed * 6.283)
         const alpha = falloff * falloff * shimmer * 0.11
         if (alpha <= 0.008) continue
-        context2d.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+        context2d.strokeStyle = `rgba(20, 20, 20, ${(alpha * 1.4).toFixed(3)})`
         context2d.beginPath()
         context2d.moveTo(tri.x0, tri.y0)
         context2d.lineTo(tri.x1, tri.y1)
@@ -148,9 +148,9 @@ export default function Preloader() {
       const outerSolidRadius = wave.radius + bandWidth * 0.65
       const dissolve = smoothstep(maxRadius, maxRadius - bandWidth * 1.15, wave.radius)
 
-      // Solid #050505 outer region untouched by the expanding shockwave
+      // Solid #ffffff outer region untouched by the expanding shockwave
       if (outerSolidRadius < maxRadius) {
-        context2d.fillStyle = '#050505'
+        context2d.fillStyle = '#ffffff'
         context2d.beginPath()
         context2d.rect(0, 0, width, height)
         if (outerSolidRadius > 1) {
@@ -167,13 +167,13 @@ export default function Preloader() {
 
         const open = clamp01((wave.radius - (tri.dist + tri.jitter)) / bandWidth)
 
-        // Unopened / shrinking #050505 isometric triangle cell
+        // Unopened / shrinking #ffffff isometric triangle cell
         if (open < 0.98) {
           const shrink = 1 - smoothstep(0.12, 0.98, open)
           const padScale = open <= 0.04 ? 1.035 : shrink
           const fillAlpha = 1 - smoothstep(0.58, 1.0, open)
           if (padScale > 0.02 && fillAlpha > 0.01) {
-            context2d.fillStyle = `rgba(5, 5, 5, ${fillAlpha.toFixed(3)})`
+            context2d.fillStyle = `rgba(255, 255, 255, ${fillAlpha.toFixed(3)})`
             context2d.beginPath()
             context2d.moveTo(tri.cx + (tri.x0 - tri.cx) * padScale, tri.cy + (tri.y0 - tri.cy) * padScale)
             context2d.lineTo(tri.cx + (tri.x1 - tri.cx) * padScale, tri.cy + (tri.y1 - tri.cy) * padScale)
@@ -201,8 +201,8 @@ export default function Preloader() {
 
         context2d.lineWidth = 0.85
 
-        // Red chromatic offset
-        context2d.strokeStyle = `rgba(${brand.colors.primaryRgb}, ${(alpha * 0.36).toFixed(3)})`
+        // Crisp obsidian black secondary chromatic offset
+        context2d.strokeStyle = `rgba(20, 20, 20, ${(alpha * 0.52).toFixed(3)})`
         context2d.beginPath()
         context2d.moveTo(sx0 + 0.9, sy0)
         context2d.lineTo(sx1 + 0.9, sy1)
@@ -210,17 +210,8 @@ export default function Preloader() {
         context2d.closePath()
         context2d.stroke()
 
-        // Cyan chromatic offset
-        context2d.strokeStyle = `rgba(110, 222, 255, ${(alpha * 0.28).toFixed(3)})`
-        context2d.beginPath()
-        context2d.moveTo(sx0 - 0.9, sy0)
-        context2d.lineTo(sx1 - 0.9, sy1)
-        context2d.lineTo(sx2 - 0.9, sy2)
-        context2d.closePath()
-        context2d.stroke()
-
-        // Crisp luminous white wireframe
-        context2d.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.84).toFixed(3)})`
+        // Crisp crimson red wireframe
+        context2d.strokeStyle = `rgba(201, 29, 29, ${(alpha * 0.85).toFixed(3)})`
         context2d.beginPath()
         context2d.moveTo(sx0, sy0)
         context2d.lineTo(sx1, sy1)
@@ -252,43 +243,71 @@ export default function Preloader() {
       const maxRadius = Math.hypot(width / 2, height / 2) + bandWidth + cellSize
       revealTween = gsap.to(wave, {
         radius: maxRadius,
-        duration: 1.35,
-        ease: 'power2.inOut',
+        duration: 1.08,
+        ease: 'power3.out',
         onComplete: finishReveal,
       })
     }
 
+    let minDurationMet = false
+    let webglReady = Boolean((window as Window & { __fakhriWebglReady?: boolean }).__fakhriWebglReady)
+    const maybeTriggerReveal = () => {
+      if (!revealStarted && minDurationMet && webglReady) {
+        if (countRef.current) countRef.current.textContent = '100'
+        markRef.current?.style.setProperty('--fill', '100%')
+        startHeroReveal()
+      }
+    }
+
+    const onWebglReady = () => {
+      webglReady = true
+      maybeTriggerReveal()
+    }
+    window.addEventListener('fakhri:webgl-ready', onWebglReady, { once: true })
+
     const startedAt = performance.now()
     const updateProgress = (now: number) => {
       const elapsed = now - startedAt
-      const next = Math.min(100, Math.floor((elapsed / 2050) * 100))
-      setProgress(next)
+      const rawPct = Math.floor((elapsed / 1650) * 100)
+      const cap = webglReady ? 100 : 94
+      const next = Math.min(cap, rawPct)
+      if (countRef.current) {
+        countRef.current.textContent = String(next).padStart(3, '0')
+      }
       markRef.current?.style.setProperty('--fill', `${next}%`)
-      if (next < 100) progressFrame = requestAnimationFrame(updateProgress)
+      if (next < 100 && !revealStarted) progressFrame = requestAnimationFrame(updateProgress)
     }
     progressFrame = requestAnimationFrame(updateProgress)
 
     const exitTimer = window.setTimeout(() => {
-      if (!revealStarted) startHeroReveal()
-    }, 4500)
+      if (!revealStarted) {
+        if (countRef.current) countRef.current.textContent = '100'
+        markRef.current?.style.setProperty('--fill', '100%')
+        startHeroReveal()
+      }
+    }, 4200)
 
     const animationContext = gsap.context(() => {
       const timeline = gsap.timeline()
       timeline.set('.preloader', { visibility: 'visible' })
       timeline.fromTo('.preloader__mark', { opacity: 0, scale: 0.78, rotate: -8 }, {
-        opacity: 1, scale: 1, rotate: 0, duration: 0.65, ease: 'power3.out', force3D: true,
-      }, 0.15)
-      timeline.fromTo('.preloader__name', { y: 20, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', force3D: true,
-      }, 0.55)
-      timeline.to('.preloader__count', { y: -16, opacity: 0, duration: 0.25, ease: 'power2.in', force3D: true }, 2.1)
-      timeline.to('.preloader__mark', { scale: 1.18, opacity: 0, duration: 0.4, ease: 'power2.in', force3D: true }, 2.15)
-      timeline.call(startHeroReveal, [], 2.25)
+        opacity: 1, scale: 1, rotate: 0, duration: 0.52, ease: 'power3.out', force3D: true,
+      }, 0.08)
+      timeline.fromTo('.preloader__name', { y: 18, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', force3D: true,
+      }, 0.38)
+      timeline.to('.preloader__count', { y: -14, opacity: 0, duration: 0.22, ease: 'power2.in', force3D: true }, 1.62)
+      timeline.to('.preloader__mark', { scale: 1.16, opacity: 0, duration: 0.32, ease: 'power2.in', force3D: true }, 1.65)
+      timeline.call(() => {
+        minDurationMet = true
+        maybeTriggerReveal()
+      }, [], 1.78)
     })
 
     return () => {
       cancelAnimationFrame(progressFrame)
       window.clearTimeout(exitTimer)
+      window.removeEventListener('fakhri:webgl-ready', onWebglReady)
       window.removeEventListener('resize', buildGrid)
       gsap.ticker.remove(drawWave)
       revealTween?.kill()
@@ -303,17 +322,17 @@ export default function Preloader() {
       <div className="preloader" ref={overlayRef} role="status" aria-label={`Loading ${brand.name}`}>
         <canvas className="preloader__wave" ref={canvasRef} aria-hidden="true" />
         <div className="preloader__counter">
-          <span className="preloader__count">{String(progress).padStart(3, '0')}</span>
+          <span className="preloader__count" ref={countRef}>000</span>
           <span>Loading</span>
         </div>
         <div className="preloader__identity">
           <div className="preloader__mark" ref={markRef} aria-hidden="true" style={{ '--fill': '0%' } as CSSProperties}>
             <svg viewBox="0 0 80 80">
-              <path className="preloader__mark-outline" d="M15 58 40 20l25 38H51L40 38l-11 20H15Z" />
-              <path className="preloader__mark-fill" d="M15 58 40 20l25 38H51L40 38l-11 20H15Z" />
+              <path className="preloader__mark-outline" d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
+              <path className="preloader__mark-fill" d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
             </svg>
           </div>
-          <div className="preloader__name">apekón</div>
+          <div className="preloader__name">{brand.name}</div>
         </div>
       </div>
     </div>

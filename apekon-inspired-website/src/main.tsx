@@ -11,11 +11,12 @@ const colors = brand.colors
 const rootStyle = document.documentElement.style
 rootStyle.setProperty('--brand-red', colors.primary)
 rootStyle.setProperty('--brand-red-rgb', colors.primaryRgb)
+rootStyle.setProperty('--brand-red-light', colors.lightRed)
 rootStyle.setProperty('--brand-red-deep', colors.secondary)
-rootStyle.setProperty('--color-background', colors.paper)
+rootStyle.setProperty('--color-background', colors.white)
 rootStyle.setProperty('--color-surface', colors.surface)
 rootStyle.setProperty('--color-surface-raised', colors.surfaceRaised)
-rootStyle.setProperty('--color-text', colors.white)
+rootStyle.setProperty('--color-text', colors.ink)
 rootStyle.setProperty('--color-muted', colors.muted)
 rootStyle.setProperty('--color-border', colors.line)
 

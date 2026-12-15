@@ -82,6 +82,7 @@ uniform vec3 uAccent;
 uniform float uImplodeProgress;
 uniform float uImplodeStrength;
 uniform float uAudioEnergy;
+uniform float uOpacity;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -129,24 +130,25 @@ void main() {
   float rimSheen = pow(max(dot(reflected, normalize(vec3(-0.75, 0.32, 0.68))), 0.0), 34.0);
   float ridgeHighlight = smoothstep(0.54, 0.94, reflected.y) * 0.15;
 
-  float vignette = 1.0 - smoothstep(0.18, 1.48, length((vUv - 0.5) * vec2(0.95, 0.88)));
-  float centerWeight = 1.0 - 0.18 * exp(-pow((vUv.y - 0.5) * 4.5, 2.0));
+  float vignette = 1.0 - smoothstep(0.28, 1.58, length((vUv - 0.5) * vec2(0.95, 0.88)));
+  float centerWeight = 1.0 - 0.12 * exp(-pow((vUv.y - 0.5) * 4.2, 2.0));
 
-  vec3 silkBase = vec3(0.022, 0.022, 0.024);
-  vec3 silkSheen = vec3(0.28, 0.285, 0.305) * (broadSheen * 0.72 + rimSheen * 0.44 + ridgeHighlight) * vignette * centerWeight;
-  vec3 silverWhisper = vec3(0.18, 0.19, 0.21) * (broadSheen * 0.14 + uAudioEnergy * 0.06) * vignette;
+  // Crisp architectural White silk backdrop with subtle silver-gray sheen folds
+  vec3 silkBase = vec3(0.992, 0.992, 0.995);
+  vec3 silkFoldTint = vec3(0.935, 0.938, 0.946);
+  float foldMix = clamp(0.54 + h * 0.72 + (broadSheen * 0.24) + (ridgeHighlight * 0.45), 0.0, 1.0);
+  vec3 color = mix(silkFoldTint, silkBase, foldMix * centerWeight + 0.08 * vignette);
+  color += vec3(0.018, 0.018, 0.02) * (broadSheen * 0.32 + rimSheen * 0.26);
 
-  vec3 color = silkBase + silkSheen + silverWhisper;
-
-  // Subtle monochrome obsidian silk depth behind the sphere
-  float coreGlow = exp(-dot(p, p) * 1.45);
-  color += vec3(0.045, 0.047, 0.052) * coreGlow * (0.45 + uImplodeStrength * 0.9 + uAudioEnergy * 0.35);
+  // Subtle ambient contact depth behind the center jet-black 3D sphere
+  float coreShadow = exp(-dot(p, p) * 1.85);
+  color -= vec3(0.038, 0.038, 0.042) * coreShadow * (0.28 + uImplodeStrength * 0.42 + uAudioEnergy * 0.22);
 
   // Anti-banding dither grain
   float grain = hash21(gl_FragCoord.xy + fract(uTime) * 173.0);
-  color += (grain - 0.5) * 0.008;
+  color += (grain - 0.5) * 0.005;
 
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(clamp(color, 0.0, 1.0), clamp(uOpacity, 0.0, 1.0));
 }
 `
 
@@ -252,8 +254,8 @@ void main() {
   float strength = (lineMask * (frontFlash * 1.15 + trail * 0.42) * twinkle + facetGlow + condenseRing) * uIntensity;
   if (strength <= 0.003) discard;
 
-  vec3 wireColor = mix(vec3(0.65, 0.68, 0.74), vec3(0.95, 0.97, 1.0), clamp(frontFlash * 0.85 + 0.35, 0.0, 1.0));
-  gl_FragColor = vec4(wireColor * strength, clamp(strength, 0.0, 1.0));
+  vec3 wireColor = mix(vec3(0.08, 0.08, 0.1), vec3(0.55, 0.04, 0.04), clamp(frontFlash * 0.72, 0.0, 1.0));
+  gl_FragColor = vec4(wireColor, clamp(strength * 0.85, 0.0, 1.0));
 }
 `
 
@@ -414,10 +416,10 @@ void planetSurfaceReveal(vec3 dir, float ndotv, out float wireLine, out float so
   float seed = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
   float order = seed * 0.44 + (1.0 - ndotv) * 0.34 + (0.5 - dir.y * 0.5) * 0.22;
 
-  float a = uPlanetReveal * 1.32;
-  float wireOn = smoothstep(order * 0.72, order * 0.72 + 0.14, a);
-  solidFill = smoothstep(order * 0.72 + 0.10, order * 0.72 + 0.34, a);
-  float wireFade = 1.0 - smoothstep(order * 0.72 + 0.18, order * 0.72 + 0.36, a);
+  float a = uPlanetReveal * 1.42;
+  float wireOn = smoothstep(order * 0.72, order * 0.72 + 0.18, a);
+  solidFill = smoothstep(order * 0.72 + 0.08, order * 0.72 + 0.36, a);
+  float wireFade = 1.0 - smoothstep(order * 0.72 + 0.16, order * 0.72 + 0.38, a);
 
   float aa = clamp(length(fwidth(dir)) * density * 1.15, 0.02, 0.2);
   float edge = 1.0 - smoothstep(0.0, 0.042 + aa, bMin);
@@ -458,29 +460,29 @@ void microMeshPattern(vec3 dir, out float groove, out float dotSpec, out float f
 }
 
 vec3 sampleStudioEnvironment(vec3 r) {
-  // Deep jet-black studio dome for crisp high-contrast black sphere on white silk
-  vec3 env = mix(vec3(0.005, 0.005, 0.007), vec3(0.036, 0.038, 0.042), smoothstep(-0.65, 0.85, r.y));
+  // Deep jet-black obsidian dome with crisp neutral studio reflections on White backdrop
+  vec3 env = mix(vec3(0.006, 0.006, 0.008), vec3(0.05, 0.052, 0.06), smoothstep(-0.65, 0.85, r.y));
 
-  // Broad top-left studio softbox reflection
+  // Broad top-left cool studio key reflection defining black-glass curvature
   vec3 keyBoxDir = normalize(vec3(-0.56, 0.54, 0.62));
   float keyDot = max(dot(r, keyBoxDir), 0.0);
-  float keyCore = smoothstep(0.86, 0.98, keyDot);
-  float keyHalo = pow(keyDot, 7.0) * 0.28;
-  env += vec3(0.95, 0.96, 0.98) * (keyCore * 0.88 + keyHalo);
+  float keyCore = smoothstep(0.86, 0.985, keyDot);
+  float keyHalo = pow(keyDot, 7.5) * 0.24;
+  env += vec3(0.86, 0.88, 0.94) * (keyCore * 0.84 + keyHalo);
 
-  // Lower-right soft silver fill bounce (reveals the micro-mesh at 4-5 o'clock)
+  // Lower-right subtle silver bounce (reveals etched micro-mesh at 4-5 o'clock)
   vec3 fillBoxDir = normalize(vec3(0.56, -0.44, 0.70));
   float fillBounce = pow(max(dot(r, fillBoxDir), 0.0), 10.0);
-  env += vec3(0.26, 0.27, 0.30) * fillBounce;
+  env += vec3(0.32, 0.34, 0.38) * fillBounce;
 
-  // Crisp left & right grazing studio strip catchlights (9 o'clock & 3 o'clock)
+  // Crisp left & right grazing silver catchlights (9 o'clock & 3 o'clock)
   vec3 leftStrip = normalize(vec3(-0.92, -0.05, 0.38));
-  float leftCatch = pow(max(dot(r, leftStrip), 0.0), 44.0);
-  env += vec3(0.96, 0.97, 1.0) * leftCatch * 0.78;
+  float leftCatch = pow(max(dot(r, leftStrip), 0.0), 46.0);
+  env += vec3(0.76, 0.79, 0.86) * leftCatch * 0.72;
 
   vec3 rightStrip = normalize(vec3(0.92, -0.08, 0.38));
-  float rightCatch = pow(max(dot(r, rightStrip), 0.0), 48.0);
-  env += vec3(0.96, 0.97, 1.0) * rightCatch * 0.85;
+  float rightCatch = pow(max(dot(r, rightStrip), 0.0), 50.0);
+  env += vec3(0.82, 0.84, 0.90) * rightCatch * 0.78;
 
   return env;
 }
@@ -537,37 +539,40 @@ void main() {
   float microSurface = mix(1.0, facetShimmer * (1.0 - groove * 0.58) + dotSpec * 0.22, meshExposure * 0.88);
 
   // Jet-black obsidian body modulated by etched micro-mesh and studio reflections
-  vec3 obsidianBody = vec3(0.008, 0.008, 0.01);
+  vec3 obsidianBody = vec3(0.005, 0.005, 0.007);
   vec3 litChrome = envColor * microSurface;
-  vec3 color = mix(obsidianBody, litChrome, 0.24 + fresnel * 0.46 + meshExposure * 0.42);
+  vec3 color = mix(obsidianBody, litChrome, 0.18 + fresnel * 0.36 + meshExposure * 0.34);
 
-  // Delicate silver micro-wireframe edge glints inside the lower-right reflection & grazing boundary
-  float bounceWire = groove * (lowerBounce * 0.24 + grazingSparkle * 0.32);
-  color += vec3(0.76, 0.79, 0.84) * bounceWire;
+  // Subtle etched micro-wireframe glints inside the lower-right reflection & grazing boundary
+  float bounceWire = groove * (lowerBounce * 0.22 + grazingSparkle * 0.30);
+  color += vec3(0.68, 0.71, 0.76) * bounceWire;
 
-  // Smooth clearcoat white specular & Fresnel rim highlights on top
-  color += vec3(0.98, 0.99, 1.0) * (specTight * 0.8 + specRight * 0.64 + specLeft * 0.54);
-  color += vec3(0.88, 0.9, 0.94) * (sharpRim * 0.32 + topCrown * 0.28);
+  // Smooth clearcoat cool specular & dark rim contour on top of jet-black obsidian body
+  color += vec3(0.92, 0.94, 0.98) * (specTight * 0.82 + specRight * 0.52 + specLeft * 0.44);
+  color += vec3(0.55, 0.58, 0.64) * (sharpRim * 0.18 + topCrown * 0.22);
 
   // Subtle liquid-metal sheen along Simplex-morphed crests
   float crest = smoothstep(0.015, 0.14, abs(vDisplacement));
-  color += vec3(0.86, 0.89, 0.94) * crest * (0.14 + fresnel * 0.36) * uHoverStrength;
+  color += vec3(0.76, 0.78, 0.84) * crest * (0.14 + fresnel * 0.34) * uHoverStrength;
 
-  // Sun-like boiling solar-corona highlight along churning convection crests & outer rim
-  vec3 solarGlow = mix(vec3(0.96, 0.97, 1.0), uAccent, 0.24);
-  color += solarGlow * (vSolarCrest * (0.28 + fresnel * 0.65) + sharpRim * uSolarSurge * 0.65);
-  color += vec3(0.85, 0.88, 0.94) * groove * uSolarSurge * 0.22;
+  // Sun-like boiling convection specular shimmer along churning crests
+  vec3 solarGlow = mix(vec3(0.72, 0.74, 0.80), uAccent * 0.55, 0.25);
+  color += solarGlow * (vSolarCrest * (0.28 + fresnel * 0.52) + sharpRim * uSolarSurge * 0.48);
+  color += vec3(0.62, 0.64, 0.68) * groove * uSolarSurge * 0.20;
 
-  // Audio energy subtle rim shimmer
-  color += mix(vec3(0.92, 0.95, 1.0), uAccent, 0.32) * sharpRim * uAudioEnergy * 0.22;
+  // Audio energy subtle specular rim shimmer
+  color += vec3(0.78, 0.14, 0.14) * sharpRim * uAudioEnergy * 0.22;
+
+  // Dark silhouette rim separation against White Hero backdrop
+  color *= 1.0 - smoothstep(0.45, 0.92, sharpRim) * 0.35;
 
   // Planetary wireframe sketch leading edge as the sphere materializes
-  vec3 finalColor = color * planetSolid + vec3(0.88, 0.91, 0.96) * planetWire * 0.78;
-  finalColor = mix(finalColor, vec3(0.02, 0.02, 0.022), uScrollDarken * 0.94);
+  vec3 finalColor = color * planetSolid + vec3(0.18, 0.18, 0.22) * planetWire * 0.82;
+  finalColor = mix(finalColor, vec3(0.02, 0.02, 0.024), uScrollDarken * 0.94);
 
   // Solid jet-black liquid-obsidian clearcoat
-  float innerPeek = mix(0.985 - (1.0 - fresnel) * (0.015 + uHoverStrength * 0.11), 1.0, uScrollDarken);
-  float glassAlpha = max(clamp(innerPeek, 0.86, 1.0) * planetSolid, planetWire * 0.85) * uRevealAlpha;
+  float innerPeek = mix(0.992 - (1.0 - fresnel) * (0.012 + uHoverStrength * 0.09), 1.0, uScrollDarken);
+  float glassAlpha = max(clamp(innerPeek, 0.90, 1.0) * planetSolid, planetWire * 0.85) * uRevealAlpha;
 
   gl_FragColor = vec4(finalColor, glassAlpha);
 }
@@ -589,7 +594,7 @@ void main() {
   vec3 V = normalize(cameraPosition - vWorldPos);
   float ndotv = clamp(dot(N, V), 0.0, 1.0);
   float innerFresnel = pow(1.0 - ndotv, 2.8);
-  vec3 color = mix(vec3(0.016, 0.016, 0.02), vec3(0.22, 0.24, 0.28) + uAccent * 0.03, innerFresnel);
+  vec3 color = mix(vec3(0.012, 0.012, 0.015), vec3(0.28, 0.30, 0.34), innerFresnel);
   float alpha = innerFresnel * 0.24 * uRevealAlpha * smoothstep(0.25, 0.95, uPlanetReveal);
   gl_FragColor = vec4(color, alpha);
 }
@@ -655,7 +660,7 @@ void main() {
   if (alpha <= 0.003) discard;
 
   vec3 col = mix(uGlowColor, uPrimaryColor, edgeCore * 0.72 + vEnergy * 0.25);
-  col = mix(col, vec3(1.0), edgeCore * (0.45 + uCoreMix * 0.25));
+  col = mix(col, vec3(0.86, 0.88, 0.92), edgeCore * (0.45 + uCoreMix * 0.25));
   col *= boost;
 
   gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));

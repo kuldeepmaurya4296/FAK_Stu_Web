@@ -19,7 +19,7 @@
 
 .route-transition__triangle:nth-child(11n + 4),
 .route-transition__triangle:nth-child(13n + 2) {
-  background: var(--brand-red-deep, #b80f19);
+  background: var(--brand-red, #880808);
 }
 
 @media (prefers-reduced-motion: reduce) {

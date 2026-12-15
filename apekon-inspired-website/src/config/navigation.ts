@@ -1,7 +1,7 @@
 export const navigation = [
-  { number: '01', label: 'Point of view', href: '#point-of-view' },
-  { number: '02', label: 'What we offer', href: '#services' },
-  { number: '03', label: 'Products & Research', href: '#work' },
-  { number: '04', label: 'Industries', href: '#industries' },
-  { number: '05', label: 'The founder', href: '#team' },
+  { number: '01', label: 'About Fakhri', href: '#point-of-view' },
+  { number: '02', label: 'Verticals & Scope', href: '#services' },
+  { number: '03', label: 'Ecosystem Directory', href: '#work' },
+  { number: '04', label: 'Standing & Experience', href: '#industries' },
+  { number: '05', label: 'Leadership', href: '#team' },
 ] as const

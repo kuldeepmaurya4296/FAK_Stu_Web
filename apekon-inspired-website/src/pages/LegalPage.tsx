@@ -2,31 +2,96 @@ import { useEffect } from 'react'
 import { brand } from '../config/brand'
 import './LegalPage.css'
 
-export default function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
-  const privacy = kind === 'privacy'
+export default function LegalPage({ kind }: { kind: 'privacy' | 'terms' | 'refund' }) {
+  const titleMap = {
+    privacy: 'Privacy Policy',
+    terms: 'Terms and Conditions',
+    refund: 'Refund Policy',
+  } as const
+
+  const title = titleMap[kind]
+
   useEffect(() => {
-    document.title = `${privacy ? 'Privacy policy' : 'Terms of use'} | Fakhri`
-  }, [privacy])
-  const title = privacy ? 'Privacy policy' : 'Terms of use'
-  const sections = privacy
-    ? [
-      ['Who we are', `${brand.name} is a demonstration digital studio. This policy explains how this frontend demo handles information.`],
-      ['Data collection', 'This demo does not submit form data to a backend. Browser-side form values are used only to validate and display success states.'],
-      ['Cookies', 'No optional analytics or marketing integrations are enabled in this demo.'],
-      ['Contact', `Questions can be sent to ${brand.email}.`],
-    ]
-    : [
-      ['About this website', 'This website is a demonstration of Fakhri digital services and projects.'],
-      ['Using the website', 'Please use the website lawfully and do not interfere with its operation.'],
-      ['Content', 'The website structure and content are demonstration materials and may be replaced or updated.'],
-      ['Contact', `Questions can be sent to ${brand.email}.`],
-    ]
+    document.title = `${title} | ${brand.fullName}`
+  }, [title])
+
+  const sections =
+    kind === 'privacy'
+      ? [
+        [
+          'Who we are',
+          `${brand.fullName} connects business verticals (Fakhri IT Services, FETA, DMAX) and independent software products (FlexSell Wholesale, Jamaat Cloud, Fakhri HRMS, Workspace) anchored in Koh-E-Fiza, Bhopal.`,
+        ],
+        [
+          'Information & independent sites',
+          'Each vertical and software initiative maintains an independent portal and operational experience. Information submitted directly to Fakhri IT Services is used strictly for service communication and project coordination.',
+        ],
+        [
+          'Business hours & verification',
+          `Headquarters: ${brand.address}. Operating hours: ${brand.businessHours.join(' · ')}.`,
+        ],
+        ['Contact', `Privacy questions may be directed to ${brand.email} or ${brand.phone}.`],
+      ]
+      : kind === 'refund'
+        ? [
+          [
+            'Eligibility & review',
+            `Refund or cancellation inquiries for agreements made with ${brand.itServicesName} can be raised with invoice references directly via ${brand.email}.`,
+          ],
+          [
+            'Scope of services',
+            'Marketplace account management, training cohorts, marketing campaigns, and custom software engagements follow the deliverables and schedules confirmed prior to engagement.',
+          ],
+          [
+            'Resolution',
+            `Our Bhopal office reviews every inquiry directly during working hours (${brand.businessHours[0]}).`,
+          ],
+        ]
+        : [
+          [
+            'Ecosystem relationship',
+            `This central portfolio introduces businesses and software products under ${brand.name}. Each independent website retains its own domain, terms, and operational scope.`,
+          ],
+          [
+            'Accuracy of status labels',
+            'Confirmed external portals (such as fakhriitservices.com and flexsellwholesale.com) link directly; initiatives marked Pending Confirmation reflect current verification status without unverified claims.',
+          ],
+          [
+            'Contact & headquarters',
+            `For official confirmations regarding any Fakhri brand or product, contact ${brand.email} or call ${brand.phone}.`,
+          ],
+        ]
+
   return (
     <main className="legal-page">
-      <header className="legal-header"><a className="wordmark" href="/">{brand.name}</a><a href="/">Menu</a></header>
-      <section className="legal-hero"><h1>{title}</h1><p>Demo · 2026</p></section>
-      <section className="legal-content">{sections.map(([heading, text], index) => <article key={heading}><h2><span>{String(index + 1).padStart(2, '0')}</span>{heading}</h2><p>{text}</p></article>)}</section>
-      <footer className="footer"><div><p>Start a conversation</p><a href={`mailto:${brand.email}`}>{brand.email}</a></div><div className="footer-links"><a href="/privacy-policy">Privacy</a><a href="/terms-of-use">Terms</a><span>© 2026 {brand.name}</span></div></footer>
+      <header className="legal-header">
+        <a className="wordmark" href="/">{brand.name}</a>
+        <a href="/">Home</a>
+      </header>
+      <section className="legal-hero">
+        <h1>{title}</h1>
+        <p>{brand.fullName} · Established {brand.established}</p>
+      </section>
+      <section className="legal-content">
+        {sections.map(([heading, text], index) => (
+          <article key={heading}>
+            <h2><span>{String(index + 1).padStart(2, '0')}</span>{heading}</h2>
+            <p>{text}</p>
+          </article>
+        ))}
+      </section>
+      <footer className="footer">
+        <div>
+          <p>{brand.address}</p>
+          <a href={`mailto:${brand.email}`}>{brand.email}</a>
+        </div>
+        <div className="footer-links">
+          <a href="/privacy-policy">Privacy</a>
+          <a href="/terms-of-use">Terms</a>
+          <a href="/refund-policy">Refunds</a>
+          <span>© 2026 {brand.name.toUpperCase()}</span>
+        </div>
+      </footer>
     </main>
   )
 }

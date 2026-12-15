@@ -17,48 +17,52 @@ body,
 }
 
 #root .pov-light-layer {
-  background: #f4f4f4;
-  color: #111111;
+  background: #ffffff;
+  color: #141414;
 }
 
 #root .offer,
-#root .work,
 #root .industries,
 #root .team {
-  background: transparent;
-  color: #ffffff;
+  background: #ffffff;
+  color: #141414;
+}
+
+#root .work {
+  background: #f6f6f6;
+  color: #141414;
 }
 
 #root .product-stack-card,
 #root .showcase-card {
-  background: #f5f5f5;
-  color: #111111;
+  background: #ffffff;
+  color: #141414;
 }
 
 #root .project {
   background-color: #ffffff;
-  color: #111111;
+  color: #141414;
   border: 0;
 }
 
 #root .project-visual {
-  background-color: #111111;
+  background-color: #141414;
 }
 
 #root .project-visual-2 {
-  background-color: var(--brand-red, #ef1c24);
+  background-color: var(--brand-red, #880808);
 }
 
 #root .project-visual span {
-  background: radial-gradient(circle at 30% 25%, #fff, var(--brand-red, #ef1c24) 22%, #111111 72%);
+  background: radial-gradient(circle at 30% 25%, #fff, var(--brand-red-light, #c91d1d) 22%, #141414 72%);
 }
 
 #root .project-visual-2 span {
-  background: linear-gradient(135deg, #111111, #777777);
+  background: linear-gradient(135deg, #141414, #777777);
 }
 
 #root .project-visual-3 span {
-  background: repeating-linear-gradient(0deg, #eee 0 3px, #111 3px 18px);
+  background: repeating-linear-gradient(0deg, #eee 0 3px, #141414 3px 18px);
 }
 
 #root .team-portrait {
@@ -66,49 +70,49 @@ body,
 }
 
 #root .footer {
-  background: #111111;
-  color: #ffffff;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  background: #ffffff;
+  color: #141414;
+  border-top: 1px solid rgba(20, 20, 20, 0.14);
 }
 
 #root .footer > div:first-child a {
-  border-bottom-color: #ffffff;
+  border-bottom-color: #141414;
 }
 
 #root .section-meta,
 #root .project a,
 #root .industry-grid,
 #root .industry-grid article {
-  border-color: rgba(17, 17, 17, 0.18);
+  border-color: rgba(20, 20, 20, 0.14);
 }
 
 #root .offer .section-meta,
 #root .work .section-meta,
 #root .industries .section-meta,
 #root .team .section-meta {
-  border-top-color: rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(20, 20, 20, 0.14);
 }
 
 #root .offer .section-meta > span:first-child,
 #root .work .section-meta > span:first-child,
 #root .industries .section-meta > span:first-child {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--brand-red, #880808);
 }
 
 #root .project small {
-  color: var(--brand-red, #ef1c24);
+  color: var(--brand-red-light, #c91d1d);
 }
 
 #root .back-link:hover,
 #root .team-links a:hover,
 #root .footer-links a:hover {
-  color: var(--brand-red, #ef1c24);
+  color: var(--brand-red-light, #c91d1d);
 }
 
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--brand-red, #ef1c24);
+  outline: 2px solid var(--brand-red-light, #c91d1d);
   outline-offset: 3px;
 }

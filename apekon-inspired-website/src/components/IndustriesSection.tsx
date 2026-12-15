@@ -18,10 +18,10 @@ export default function IndustriesSection({
       <div className="industries-container">
         <div className="industries-head">
           <div className="industries-title-col">
-            <div className="section-meta"><span>04</span><span>Industries</span></div>
-            <h2>Experience across industries</h2>
+            <div className="section-meta"><span>04</span><span>Standing &amp; Branches</span></div>
+            <h2>Fakhri across branches</h2>
             <p className="industries-sub">
-              Selected experience from the founder&apos;s roles and collaborations.
+              One organization spanning business verticals, independent software initiatives, and company-published credentials since 2016.
             </p>
           </div>
 
@@ -67,7 +67,7 @@ export default function IndustriesSection({
                   </div>
 
                   <div className="industry-clients">
-                    <span className="industry-clients__label">Selected clients &amp; work</span>
+                    <span className="industry-clients__label">Documented Scope &amp; Portal Status</span>
                     <ul>
                       {col.clients.map((client, cIdx) => (
                         <li key={client}>
@@ -89,10 +89,10 @@ export default function IndustriesSection({
 
             <article
               className={`industry-cta-panel ${reduceMotion || ctaRevealed ? 'is-revealed' : ''}`}
-              aria-label="Start a project conversation"
+              aria-label="Start a conversation with Fakhri"
             >
               <div className="industry-cta-inner">
-                <span className="industry-cta-eyebrow">Don&apos;t see your industry?</span>
+                <span className="industry-cta-eyebrow">One organization. Independent portals.</span>
                 <a
                   href="#contact"
                   className="industry-cta-link"
@@ -104,7 +104,7 @@ export default function IndustriesSection({
                     }
                   }}
                 >
-                  <span>Let&apos;s talk.</span>
+                  <span>Connect with Fakhri.</span>
                   <ArrowUpRight size={38} strokeWidth={1.65} />
                 </a>
               </div>

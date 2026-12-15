@@ -17,10 +17,14 @@ function mulberry32(seed: number) {
 
 export function SilkBackdropPlane({
   visible = true,
+  loopActive = false,
+  loopScrollRef,
   progressRef,
   audioEnergyRef,
 }: {
   visible?: boolean
+  loopActive?: boolean
+  loopScrollRef?: MutableRefObject<number>
   progressRef?: ImplosionProgressRef
   audioEnergyRef?: MutableRefObject<number>
 }) {
@@ -30,6 +34,7 @@ export function SilkBackdropPlane({
 
   const shaderArgs = useMemo(
     () => ({
+      transparent: true,
       depthWrite: false,
       depthTest: false,
       uniforms: {
@@ -40,6 +45,7 @@ export function SilkBackdropPlane({
         uImplodeProgress: { value: 0 },
         uImplodeStrength: { value: 0 },
         uAudioEnergy: { value: 0 },
+        uOpacity: { value: 1 },
       },
       vertexShader: SILK_VERTEX_SHADER,
       fragmentShader: SILK_FRAGMENT_SHADER,
@@ -57,12 +63,20 @@ export function SilkBackdropPlane({
       1 - Math.exp(-3.5 * Math.min(delta, 0.05)),
     )
 
+    let opacity = 1
+    if (loopActive && loopScrollRef) {
+      const lp = loopScrollRef.current
+      const t = Math.min(1, Math.max(0, (lp - 0.08) / 0.44))
+      opacity = t * t * (3 - 2 * t)
+    }
+
     matRef.current.uniforms.uTime.value = state.clock.elapsedTime
     matRef.current.uniforms.uResolution.value.set(state.size.width, state.size.height)
     matRef.current.uniforms.uPointer.value.copy(pointerLerpRef.current)
     matRef.current.uniforms.uImplodeProgress.value = progressRef ? progressRef.current.implode : 1
     matRef.current.uniforms.uImplodeStrength.value = progressRef ? progressRef.current.gridIntensity : 0
     matRef.current.uniforms.uAudioEnergy.value = audioEnergyRef ? audioEnergyRef.current : 0
+    matRef.current.uniforms.uOpacity.value = opacity
   })
 
   return (
@@ -97,7 +111,7 @@ export function Dust({ visible = true, seed = 9147 }: { visible?: boolean; seed?
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.019} color="#ffffff" transparent opacity={0.36} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.019} color="#27272a" transparent opacity={0.2} sizeAttenuation depthWrite={false} />
     </points>
   )
 }

@@ -64,16 +64,16 @@ function FooterDottedSphere({
       <mesh>
         <sphereGeometry args={[1.89, 44, 44]} />
         <meshStandardMaterial
-          color="#060608"
-          roughness={0.32}
-          metalness={0.45}
-          envMapIntensity={0.95}
+          color="#0a0a0c"
+          roughness={0.28}
+          metalness={0.5}
+          envMapIntensity={0.85}
         />
       </mesh>
 
       <mesh>
         <icosahedronGeometry args={[1.9, 3]} />
-        <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.13} />
+        <meshBasicMaterial color="#b91c1c" wireframe transparent opacity={0.22} />
       </mesh>
 
       <points>
@@ -82,9 +82,9 @@ function FooterDottedSphere({
         </bufferGeometry>
         <pointsMaterial
           size={0.017}
-          color="#d8dde8"
+          color="#c91d1d"
           transparent
-          opacity={0.44}
+          opacity={0.52}
           sizeAttenuation
           depthWrite={false}
         />
@@ -94,7 +94,7 @@ function FooterDottedSphere({
 }
 
 /**
- * Glossy liquid-chrome metallic 3D 'A' emblem emerging above the footer sphere crest.
+ * Glossy liquid-chrome metallic 3D 'F' emblem (Fakhri) emerging above the footer sphere crest.
  */
 function LiquidChromeEmblem({
   inView,
@@ -111,30 +111,20 @@ function LiquidChromeEmblem({
 
   const geometry = useMemo(() => {
     const outer = new THREE.Shape()
-    outer.moveTo(0, 0.94)
-    outer.quadraticCurveTo(0.15, 0.94, 0.25, 0.7)
-    outer.lineTo(0.84, -0.78)
-    outer.quadraticCurveTo(0.87, -0.88, 0.74, -0.88)
-    outer.lineTo(0.41, -0.88)
-    outer.quadraticCurveTo(0.31, -0.88, 0.26, -0.74)
-    outer.lineTo(0.14, -0.38)
-    outer.lineTo(-0.14, -0.38)
-    outer.lineTo(-0.26, -0.74)
-    outer.quadraticCurveTo(-0.31, -0.88, -0.41, -0.88)
-    outer.lineTo(-0.74, -0.88)
-    outer.quadraticCurveTo(-0.87, -0.88, -0.84, -0.78)
-    outer.lineTo(-0.25, 0.7)
-    outer.quadraticCurveTo(-0.15, 0.94, 0, 0.94)
-
-    const portal = new THREE.Path()
-    portal.moveTo(0, 0.36)
-    portal.lineTo(0.16, -0.1)
-    portal.lineTo(-0.16, -0.1)
-    portal.closePath()
-    outer.holes.push(portal)
+    outer.moveTo(-0.56, -0.92)
+    outer.lineTo(-0.56, 0.92)
+    outer.lineTo(0.62, 0.92)
+    outer.lineTo(0.62, 0.56)
+    outer.lineTo(-0.18, 0.56)
+    outer.lineTo(-0.18, 0.16)
+    outer.lineTo(0.42, 0.16)
+    outer.lineTo(0.42, -0.18)
+    outer.lineTo(-0.18, -0.18)
+    outer.lineTo(-0.18, -0.92)
+    outer.closePath()
 
     const extrude = new THREE.ExtrudeGeometry(outer, {
-      depth: 0.22,
+      depth: 0.24,
       bevelEnabled: true,
       bevelSegments: 5,
       steps: 1,
@@ -178,10 +168,10 @@ function LiquidChromeEmblem({
   return (
     <mesh ref={emblemRef} geometry={geometry} position={[0, -1.75, 0.35]}>
       <meshStandardMaterial
-        color="#f4f6fb"
-        metalness={1}
-        roughness={0.08}
-        envMapIntensity={2.1}
+        color="#9c0b0b"
+        metalness={0.78}
+        roughness={0.16}
+        envMapIntensity={1.65}
       />
     </mesh>
   )
@@ -235,6 +225,14 @@ export function Footer3DGroup({
           position={[0, -4, 1]}
           rotation={[-Math.PI / 2, 0, 0]}
           scale={5}
+        />
+        <Lightformer
+          form="rect"
+          intensity={2.6}
+          color="#f2f4f8"
+          position={[0.6, 1.4, 5.5]}
+          rotation={[0, Math.PI, 0]}
+          scale={[8.5, 5.5, 1]}
         />
       </Environment>
 

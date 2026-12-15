@@ -120,12 +120,12 @@ function SharedScene({
     const ctx = gsap.context(() => {
       const tl = gsap.timeline()
       tl.set(state, { implode: 0, gridIntensity: 0, sphereReveal: 0, condenseFlash: 0 })
-        .to(state, { gridIntensity: 1, duration: 0.16, ease: 'power2.out' }, 0)
-        .to(state, { implode: 1, duration: 1.38, ease: 'power2.inOut' }, 0)
-        .to(state, { condenseFlash: 1, duration: 0.28, ease: 'power2.out' }, 0.86)
-        .to(state, { condenseFlash: 0, duration: 0.65, ease: 'power2.out' }, 1.14)
-        .to(state, { sphereReveal: 1, duration: 1.25, ease: 'power2.out' }, 0.62)
-        .to(state, { gridIntensity: 0, duration: 0.45, ease: 'power2.in' }, 1.12)
+        .to(state, { gridIntensity: 1, duration: 0.14, ease: 'sine.out' }, 0)
+        .to(state, { implode: 1, duration: 1.08, ease: 'power2.inOut' }, 0)
+        .to(state, { sphereReveal: 1, duration: 0.92, ease: 'power3.out' }, 0.24)
+        .to(state, { condenseFlash: 1, duration: 0.22, ease: 'power2.out' }, 0.72)
+        .to(state, { condenseFlash: 0, duration: 0.44, ease: 'power2.out' }, 0.94)
+        .to(state, { gridIntensity: 0, duration: 0.36, ease: 'power2.in' }, 0.86)
     })
 
     return () => ctx.revert()
@@ -160,11 +160,13 @@ function SharedScene({
 
   return (
     <>
-      <color attach="background" args={['#060606']} />
+      <color attach="background" args={['#ffffff']} />
 
       <group visible={darkBackdropVisible}>
         <SilkBackdropPlane
           visible={darkBackdropVisible}
+          loopActive={loopActive}
+          loopScrollRef={loopScrollRef}
           progressRef={progressRef}
           audioEnergyRef={audioEnergyRef}
         />
@@ -266,6 +268,10 @@ export default function SharedWebGLCanvas({
         }}
         camera={{ position: [0, 0, 6], fov: 42 }}
         performance={{ min: 0.5 }}
+        onCreated={() => {
+          ;(window as Window & { __fakhriWebglReady?: boolean }).__fakhriWebglReady = true
+          window.dispatchEvent(new CustomEvent('fakhri:webgl-ready'))
+        }}
       >
         <Suspense fallback={null}>
           <SharedScene

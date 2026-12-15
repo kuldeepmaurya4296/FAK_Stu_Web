@@ -1,53 +1,22 @@
 import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import gsap from 'gsap'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
 import { brand } from '../config/brand'
 import { navigation } from '../config/navigation'
+import { ECOSYSTEM_ENTITIES, getEcosystemEntity } from '../data/ecosystem'
 import './ProductPage.css'
 
-type ProductKind =
-  | 'northline'
-  | 'redform'
-  | 'fieldnote'
-  | 'apekon-studio'
-  | 'tamplo-io'
-  | 'writerspec'
-
-const copy: Record<ProductKind, { status: string; title: string; intro: string; overview: string; features: string[]; cta: string }> = {
-  northline: { status: 'Demo', title: 'A digital platform built for clear, connected work.', intro: 'Northline is a demonstration of a focused software and data experience.', overview: 'Northline brings information, workflows and teams into one responsive interface. It represents a practical approach to a scalable digital product.', features: ['Responsive dashboard', 'Connected workflows', 'Cloud-ready architecture', 'Clear reporting'], cta: 'Discuss a digital platform' },
-  redform: { status: 'Demo', title: 'A brand system designed to move at product speed.', intro: 'Redform is a demonstration of a bold visual and digital identity.', overview: 'Redform combines a strong red, white and black system with adaptable components for a consistent digital experience.', features: ['Visual identity', 'Component library', 'Responsive layouts', 'Digital guidelines'], cta: 'Discuss a brand system' },
-  fieldnote: { status: 'Demo', title: 'An editorial experience made for discovery.', intro: 'Fieldnote demonstrates a clear, content-led interactive website.', overview: 'Fieldnote focuses on structured storytelling, useful navigation and a calm reading experience across devices.', features: ['Editorial design', 'Content structure', 'Interactive navigation', 'Accessible reading'], cta: 'Discuss an editorial experience' },
-  'apekon-studio': {
-    status: 'IN DEVELOPMENT',
-    title: 'Deterministic 3D lookdev & batch rendering.',
-    intro: 'Load a model, choose the finishes and render it the same way every time, one view or a whole batch, starting from studio presets.',
-    overview: 'Apekon Studio standardizes physically based materials, camera rigs, and studio lighting presets so product teams render deterministic imagery on demand without rebuilding scene pipelines.',
-    features: ['Preset studio lighting', 'Material finish library', 'Batch view rendering', 'Pipeline API automation'],
-    cta: 'Request Apekon Studio access',
-  },
-  'tamplo-io': {
-    status: 'BETA',
-    title: 'Real-time IoT & brain-computer telemetry.',
-    intro: 'Cloud platforms for IoT devices and brain-computer interfaces. Collect device readings and brain signals, manage them, and watch them live.',
-    overview: 'Tamplo.io streams high-frequency EEG channels alongside distributed IoT telemetry into unified workspaces with low-latency charting and device orchestration.',
-    features: ['Live 256 Hz EEG streams', 'IoT fleet management', 'Sub-second alerts', 'Raw session export'],
-    cta: 'Request Tamplo.io beta access',
-  },
-  writerspec: {
-    status: 'IN DEVELOPMENT',
-    title: 'Compiled voice rules extracted from your archive.',
-    intro: 'Research into writing style. It learns how you write from your past work and turns that into rules a model can follow in your voice.',
-    overview: 'WriterSpec analyzes cadence, clause structure, lexical preferences, and rhetorical restraint across existing prose to compile explicit style specifications usable by any model.',
-    features: ['Corpus style profiling', 'Structured voice rules', 'Zero-hedge enforcement', 'Model-agnostic prompts'],
-    cta: 'Follow WriterSpec research',
-  },
-}
-
-export default function ProductPage({ kind }: { kind: ProductKind }) {
+export default function ProductPage({ kind }: { kind?: string }) {
+  const { slug } = useParams<{ slug?: string }>()
   const [menuOpen, setMenuOpen] = useState(false)
-  const item = copy[kind]
+  const resolvedSlug = slug ?? kind ?? 'fakhri-it-services'
+  const entity = getEcosystemEntity(resolvedSlug) ?? ECOSYSTEM_ENTITIES[0]
+  const currentIdx = Math.max(0, ECOSYSTEM_ENTITIES.findIndex((item) => item.slug === entity.slug))
+  const nextEntity = ECOSYSTEM_ENTITIES[(currentIdx + 1) % ECOSYSTEM_ENTITIES.length]
+
   useEffect(() => {
-    document.title = `${kind[0].toUpperCase()}${kind.slice(1)} | Fakhri`
+    document.title = `${entity.name} | ${brand.fullName}`
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const context = gsap.context(() => {
       if (reduceMotion) {
@@ -57,16 +26,7 @@ export default function ProductPage({ kind }: { kind: ProductKind }) {
       gsap.fromTo('.product-hero-copy > *', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: 'power3.out' })
     })
     return () => context.revert()
-  }, [kind])
-  const nextMap: Record<ProductKind, string> = {
-    northline: '/redform',
-    redform: '/fieldnote',
-    fieldnote: '/northline',
-    'apekon-studio': '/tamplo-io',
-    'tamplo-io': '/writerspec',
-    writerspec: '/apekon-studio',
-  }
-  const next = nextMap[kind]
+  }, [entity.name])
 
   return (
     <main className="product-page">
@@ -77,29 +37,109 @@ export default function ProductPage({ kind }: { kind: ProductKind }) {
       <nav className={`menu-panel ${menuOpen ? 'is-open' : ''}`}><div>{navigation.map((item) => <a href={`/${item.href}`} key={item.label} onClick={() => setMenuOpen(false)}><small>{item.number}</small><span>{item.label}</span></a>)}</div></nav>
 
       <section className="product-hero">
-        <p>{item.status}</p>
-        <div className="product-hero-copy"><h1>{item.title}</h1><p>{item.intro}</p></div>
-        <a className="back-link" href="/"><ArrowLeft size={18} /> Back home</a>
+        <p className="eyebrow">{entity.category.toUpperCase()} // {entity.availabilityLabel}</p>
+        <div className="product-hero-copy">
+          <h1>{entity.fullName ? `${entity.shortName} — ${entity.fullName}` : entity.name}</h1>
+          <p>{entity.tagline}</p>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', alignItems: 'center', marginTop: '24px' }}>
+          <a className="back-link" href="/"><ArrowLeft size={18} /> Back to Ecosystem</a>
+          {entity.officialUrl ? (
+            <a
+              className="back-link"
+              href={entity.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#880808', fontWeight: 600 }}
+            >
+              Visit {entity.domainLabel} <ExternalLink size={15} />
+            </a>
+          ) : (
+            <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '11px', letterSpacing: '0.12em', color: '#52525b', textTransform: 'uppercase' }}>
+              {entity.domainLabel}
+            </span>
+          )}
+          {entity.amazonSpnUrl && (
+            <a
+              className="back-link"
+              href={entity.amazonSpnUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#880808', fontWeight: 600 }}
+            >
+              Verify on Amazon SPN <ExternalLink size={15} />
+            </a>
+          )}
+        </div>
       </section>
 
       <section className="product-overview">
-        <div className="section-meta"><span>01</span><span>Overview</span></div>
-        <div className="product-overview-copy"><div className={`product-art product-art-${kind}`}><span>{brand.logoText}</span></div><p>{item.overview}</p></div>
+        <div className="section-meta"><span>01</span><span>Overview &amp; Audience</span></div>
+        <div className="product-overview-copy">
+          <div className="product-art"><span>{entity.number}</span></div>
+          <div style={{ display: 'grid', gap: '18px', alignContent: 'start' }}>
+            <p>{entity.overviewNarrative}</p>
+            <p style={{ fontSize: '16px', color: '#3f3f46' }}>
+              <strong>Primary Audience:</strong> {entity.audience}
+            </p>
+            <p style={{ fontSize: '16px', color: '#3f3f46' }}>
+              <strong>Problem Focus:</strong> {entity.problemSolved}
+            </p>
+            {entity.statusNote && (
+              <p style={{ fontSize: '14px', color: '#880808', borderLeft: '2px solid #880808', paddingLeft: '14px' }}>
+                {entity.statusNote}
+              </p>
+            )}
+          </div>
+        </div>
       </section>
 
       <section className="product-features">
-        <div className="section-meta"><span>02</span><span>Capabilities</span></div>
-        <h2>Clear.<br />Flexible.<br />Ready to adapt.</h2>
-        <div className="feature-grid">{item.features.map((feature, index) => <article key={feature}><span>{String(index + 1).padStart(2, '0')}</span><h3>{feature}</h3></article>)}</div>
+        <div className="section-meta"><span>02</span><span>Documented Scope</span></div>
+        <h2>{entity.keyOfferings.length > 0 ? 'Documented capabilities.' : 'Specifications pending confirmation.'}</h2>
+        {entity.keyOfferings.length > 0 ? (
+          <div className="feature-grid">
+            {entity.keyOfferings.map((feature, index) => (
+              <article key={feature}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <h3>{feature}</h3>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="feature-grid">
+            {entity.highlights.map((item, index) => (
+              <article key={item.label}>
+                <span>{String(index + 1).padStart(2, '0')} · {item.label}</span>
+                <h3>{item.value}</h3>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="product-status">
-        <h2>This project is a demo concept.</h2>
-        <a href="/#contact">{item.cta} <ArrowRight size={18} /></a>
-        <a className="next-project" href={next}>Next demo <ArrowRight size={18} /></a>
+        <h2>Explore more within {brand.fullName}.</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', marginTop: '18px' }}>
+          <a href="/#contact">Connect with Fakhri Bhopal <ArrowRight size={18} /></a>
+          <a className="next-project" href={nextEntity.routePath}>
+            Next: {nextEntity.shortName} <ArrowRight size={18} />
+          </a>
+        </div>
       </section>
 
-      <footer className="footer"><div><p>Start a conversation</p><a href={`mailto:${brand.email}`}>{brand.email}</a></div><div className="footer-links"><a href="/privacy-policy">Privacy</a><a href="/terms-of-use">Terms</a><span>© 2026 {brand.name}</span></div></footer>
+      <footer className="footer">
+        <div>
+          <p>{brand.address} · {brand.phone}</p>
+          <a href={`mailto:${brand.email}`}>{brand.email}</a>
+        </div>
+        <div className="footer-links">
+          <a href="/privacy-policy">Privacy</a>
+          <a href="/terms-of-use">Terms</a>
+          <a href="/refund-policy">Refunds</a>
+          <span>© 2026 {brand.name.toUpperCase()}</span>
+        </div>
+      </footer>
     </main>
   )
 }

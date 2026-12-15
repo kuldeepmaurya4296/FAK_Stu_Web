@@ -1,13 +1,20 @@
-export type ProductPreviewKind = 'studio' | 'tamplo' | 'writerspec'
+import { ECOSYSTEM_ENTITIES, type EcosystemEntity } from './ecosystem'
+
+export type ProductPreviewKind = EcosystemEntity['previewKind']
 
 export interface ProductCardData {
   id: string
+  slug: string
   number: string
   name: string
+  category: string
   status: string
   description: string
+  audience: string
   ctaLabel: string
   href: string
+  officialUrl: string | null
+  domainLabel: string
   preview: ProductPreviewKind
 }
 
@@ -18,102 +25,112 @@ export interface IndustryColumn {
   clients: string[]
 }
 
-export const SHOWCASE_PRODUCTS: ProductCardData[] = [
-  {
-    id: 'apekon-studio',
-    number: '01',
-    name: 'Apekon Studio',
-    status: 'IN DEVELOPMENT',
-    description:
-      'Load a model, choose the finishes and render it the same way every time, one view or a whole batch, starting from studio presets.',
-    ctaLabel: 'Explore Apekon Studio',
-    href: '/apekon-studio',
-    preview: 'studio',
-  },
-  {
-    id: 'tamplo-io',
-    number: '02',
-    name: 'Tamplo.io',
-    status: 'BETA',
-    description:
-      'Cloud platforms for IoT devices and brain-computer interfaces. Collect device readings and brain signals, manage them, and watch them live.',
-    ctaLabel: 'Explore Tamplo.io',
-    href: '/tamplo-io',
-    preview: 'tamplo',
-  },
-  {
-    id: 'writerspec',
-    number: '03',
-    name: 'WriterSpec',
-    status: 'IN DEVELOPMENT',
-    description:
-      'Research into writing style. It learns how you write from your past work and turns that into rules a model can follow in your voice.',
-    ctaLabel: 'Explore WriterSpec',
-    href: '/writerspec',
-    preview: 'writerspec',
-  },
-]
+export const SHOWCASE_PRODUCTS: ProductCardData[] = ECOSYSTEM_ENTITIES.map((item) => ({
+  id: item.slug,
+  slug: item.slug,
+  number: item.number,
+  name: item.name,
+  category: item.category,
+  status: item.availabilityLabel,
+  description: item.shortDescription,
+  audience: item.audience,
+  ctaLabel: `Overview: ${item.shortName}`,
+  href: item.routePath,
+  officialUrl: item.officialUrl,
+  domainLabel: item.domainLabel,
+  preview: item.previewKind,
+}))
 
 export const INDUSTRY_COLUMNS: IndustryColumn[] = [
   {
     number: '01',
-    title: 'Finance, Insurance & Fintech',
+    title: 'Fakhri IT Services',
     summary:
-      'Direct consumer quoting engines, underwriting telemetry, and high-throughput financial product platforms.',
-    clients: ['Allianz Direct', 'Generali', 'Optasia', 'DigitalRates'],
+      'Founding vertical (est. 2016) & verified Amazon GOLD SPN partner for marketplace operations and custom software.',
+    clients: [
+      'Amazon Account Management',
+      'Flipkart Account Management',
+      'Software Development',
+      'Product Listing & SEO',
+      'fakhriitservices.com (Live)',
+    ],
   },
   {
     number: '02',
-    title: 'Media, Sports & Broadcasting',
+    title: 'FETA Training Academy',
     summary:
-      'High-traffic digital publishing, real-time sports journalism, and national broadcast platforms.',
-    clients: ['Alpha TV', 'Fortune Greece', 'SPORT24', 'News 24/7', 'Greece-Is'],
+      'Fakhri Ecommerce Training Academy preparing students, professionals, and businesses for digital commerce.',
+    clients: [
+      'E-Commerce Fundamentals',
+      'Training for Students',
+      'Training for Working Professionals',
+      'Business Digital Transition',
+      'Official URL Pending Confirmation',
+    ],
   },
   {
     number: '03',
-    title: 'Research & Emerging Technology',
+    title: 'DMAX Digital Marketing',
     summary:
-      'Applied human-computer interaction, spatial XR environments, and intelligent energy research.',
-    clients: ['HCILAB', 'University of Ioannina', 'Epirus XR Center', 'Q-base R&D', 'Neuron Energy Solutions'],
+      'Focused digital marketing vertical helping consumer brands and sellers grow reach across digital channels.',
+    clients: [
+      'Social Media Presence',
+      'Meta Ads Campaigns',
+      'Digital Marketing Strategy',
+      'Brand Reach & Campaigns',
+      'Official URL Pending Confirmation',
+    ],
   },
   {
     number: '04',
-    title: 'Public Sector & Academia',
+    title: 'FlexSell Wholesale',
     summary:
-      'Civic digital infrastructure, municipal services, and academic research institutions.',
+      'Commerce platform supporting B2B wholesale, direct B2C selling, dropshipping, and POS operations.',
     clients: [
-      'University of Ioannina',
-      'Municipality of Ioannina',
-      'Regional Union of Municipalities of Ionian Islands',
+      'B2B Wholesale Commerce',
+      'B2C Commerce Flows',
+      'Dropshipping Coordination',
+      'Point of Sale (POS) System',
+      'flexsellwholesale.com (Live Site)',
     ],
   },
   {
     number: '05',
-    title: 'E-Commerce & Consumer Brands',
+    title: 'Jamaat Cloud',
     summary:
-      'Flagship retail commerce, flagship brand ecosystems, and high-conversion storefront architectures.',
-    clients: ['Husqvarna & Gardena', 'Carpo', 'Branda', 'Charma'],
+      'Community technology family bringing administrative ERP tools together with mobile social interaction.',
+    clients: [
+      'Jamaat ERP Platform',
+      'Momin Mobile Application',
+      'Social Interaction Tools',
+      'Community Administration',
+      'Availability Pending Confirmation',
+    ],
   },
   {
     number: '06',
-    title: 'Hospitality & Tourism',
+    title: 'Fakhri HRMS & Workspace',
     summary:
-      'Luxury destination booking systems, boutique resort web experiences, and multi-property portals.',
+      'Workforce management tools for payroll and attendance alongside Fakhri’s Workspace software initiative.',
     clients: [
-      'Palladium Boutique Hotel',
-      'Ethereum Mykonos',
-      'Amazon Mykonos',
-      'Domus Elegance Collection',
-      'Villabeat',
-      'Galaxy Hotel Iraklio',
-      'Alkyon Resort Hotel & Spa',
+      'Fakhri HRMS: Payroll Management',
+      'Daily Attendance Records',
+      'Face Attendance Verification',
+      'Workspace Software Initiative',
+      'Specifications Pending Confirmation',
     ],
   },
   {
     number: '07',
-    title: 'Healthcare & Medical Research',
+    title: 'Verified Standing & Partners',
     summary:
-      'Clinical patient journeys, pharmaceutical associations, and botanical health platforms.',
-    clients: ['SFEE', 'Rea Maternity Hospital', 'HERBAL AID'],
+      'Company-published facts and named partner brands from Fakhri IT Services’ Koh-E-Fiza, Bhopal headquarters.',
+    clients: [
+      'Est. 2016 · Amazon GOLD & SPN',
+      '40+ Team Members (Reported)',
+      'Partners: Exomoon · Mexmy · Nature Mania',
+      'AAB Trends & Maverick LED Quotes',
+      '6 Open Roles in Bhopal HQ',
+    ],
   },
 ]

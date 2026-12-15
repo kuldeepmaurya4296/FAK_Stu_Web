@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  FAKHRI_PARTNER_BRANDS,
+  OFFICIAL_FAKHRI_IT_SERVICES,
+  ORGANIZATION_LEADERSHIP,
+  PUBLISHED_TESTIMONIALS,
+} from '../data/ecosystem'
 
-/**
- * Default high-contrast monochrome portrait URL. Swap imageSrc prop anytime
- * to replace the photo without touching the triangle wipe or shatter code.
- */
-export const FOUNDER_IMAGE_SRC =
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=85'
+export const FOUNDER_IMAGE_SRC = ORGANIZATION_LEADERSHIP[0].photoSrc
 
 const DEFAULT_BIO =
-  'For over a decade I have architected AI products, spatial interfaces, and resilient software systems across finance, media, neurotech, and research labs — combining engineering rigor with quiet visual craft.'
+  'Established in 2016 in Koh-E-Fiza, Bhopal, Fakhri has grown from an Amazon GOLD & SPN marketplace partner (with 40+ reported Fakhri IT Services team members) into a central ecosystem encompassing FETA, DMAX, FlexSell Wholesale, Jamaat Cloud, Fakhri HRMS, and Workspace — guided by Founder Abdul Quadir and Co-Founder Hamza Saify.'
 
 interface RectTri {
   cx: number
@@ -56,10 +57,10 @@ function buildGrayscaleBuffer(img: HTMLImageElement, w: number, h: number): HTML
 }
 
 export default function FounderSection({
-  imageSrc = FOUNDER_IMAGE_SRC,
-  firstName = 'Andreas',
-  lastName = 'Zorpidis',
-  bioLabel = '[BEHIND APEKON]',
+  imageSrc,
+  firstName,
+  lastName,
+  bioLabel = '[LEADERSHIP & CREDIBILITY • EST. 2016]',
   bioText = DEFAULT_BIO,
   entered = false,
   reduceMotion = false,
@@ -74,6 +75,12 @@ export default function FounderSection({
   reduceMotion?: boolean
   onNavigate?: (href: string) => void
 }) {
+  const [leaderIdx, setLeaderIdx] = useState(0)
+  const activeLeader = ORGANIZATION_LEADERSHIP[leaderIdx] || ORGANIZATION_LEADERSHIP[0]
+  const resolvedFirstName = firstName ?? activeLeader.firstName
+  const resolvedLastName = lastName ?? activeLeader.lastName
+  const resolvedImageSrc = imageSrc ?? activeLeader.photoSrc
+
   const portraitRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -98,7 +105,7 @@ export default function FounderSection({
       const rect = portraitRef.current?.getBoundingClientRect()
       if (rect && rect.width > 0) syncPhotoBuffer(rect.width, rect.height)
     }
-  }, [imageSrc, syncPhotoBuffer])
+  }, [resolvedImageSrc, syncPhotoBuffer])
 
   useEffect(() => {
     if ((entered || reduceMotion) && enteredAtRef.current === null) {
@@ -106,7 +113,6 @@ export default function FounderSection({
     }
   }, [entered, reduceMotion])
 
-  // Isometric wipe (0.8s) -> stop rAF + hide canvas when idle -> wake rAF on portrait hover
   useEffect(() => {
     const box = portraitRef.current
     const canvas = canvasRef.current
@@ -244,7 +250,7 @@ export default function FounderSection({
             ctx.lineTo(tri.cx + tri.v1x, tri.cy + tri.v1y)
             ctx.lineTo(tri.cx + tri.v2x, tri.cy + tri.v2y)
             ctx.closePath()
-            ctx.fillStyle = '#060606'
+            ctx.fillStyle = '#ffffff'
             ctx.fill()
 
             if (eased > 0.04) {
@@ -265,7 +271,7 @@ export default function FounderSection({
                 ctx.drawImage(buf, -tri.cx, -tri.cy, w, h)
                 ctx.restore()
               }
-              ctx.strokeStyle = `rgba(255, 255, 255, ${(0.34 * wipeLinesAlpha).toFixed(3)})`
+              ctx.strokeStyle = `rgba(136, 8, 8, ${(0.38 * wipeLinesAlpha).toFixed(3)})`
               ctx.lineWidth = 0.85
               ctx.stroke()
               ctx.restore()
@@ -276,7 +282,7 @@ export default function FounderSection({
             ctx.lineTo(tri.cx + tri.v1x, tri.cy + tri.v1y)
             ctx.lineTo(tri.cx + tri.v2x, tri.cy + tri.v2y)
             ctx.closePath()
-            ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 * wipeLinesAlpha).toFixed(3)})`
+            ctx.strokeStyle = `rgba(136, 8, 8, ${(0.24 * wipeLinesAlpha).toFixed(3)})`
             ctx.lineWidth = 0.75
             ctx.stroke()
           }
@@ -308,9 +314,9 @@ export default function FounderSection({
           ctx.lineTo(tri.cx + tri.v2x, tri.cy + tri.v2y)
           ctx.closePath()
 
-          ctx.fillStyle = `rgba(255, 255, 255, ${(0.045 * tri.hoverGlow).toFixed(3)})`
+          ctx.fillStyle = `rgba(136, 8, 8, ${(0.06 * tri.hoverGlow).toFixed(3)})`
           ctx.fill()
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 * tri.hoverGlow).toFixed(3)})`
+          ctx.strokeStyle = `rgba(136, 8, 8, ${(0.32 * tri.hoverGlow).toFixed(3)})`
           ctx.lineWidth = 0.75
           ctx.stroke()
         }
@@ -389,13 +395,14 @@ export default function FounderSection({
             <div
               ref={portraitRef}
               className="founder-portrait-frame"
-              aria-label={`Portrait of ${firstName} ${lastName}`}
+              aria-label={`Portrait of ${resolvedFirstName} ${resolvedLastName}`}
             >
               <img
+                key={resolvedImageSrc}
                 ref={imgRef}
-                src={imageSrc}
+                src={resolvedImageSrc}
                 crossOrigin="anonymous"
-                alt={`${firstName} ${lastName}`}
+                alt={`${resolvedFirstName} ${resolvedLastName} — ${activeLeader.role}`}
                 className={`founder-photo ${imgStatus === 'missing' ? 'is-missing' : ''}`}
                 onLoad={() => {
                   setImgStatus('loaded')
@@ -410,17 +417,22 @@ export default function FounderSection({
               <div className="founder-photo-vignette" aria-hidden="true" />
               <canvas ref={canvasRef} className="founder-tri-canvas" />
             </div>
+            <div className="founder-nameplate" aria-hidden="true">
+              <span className="founder-nameplate__first">{resolvedFirstName}</span>
+              <span className="founder-nameplate__last">{resolvedLastName}</span>
+              <span className="founder-nameplate__role">{activeLeader.role}</span>
+            </div>
           </div>
 
-          <div className="founder-typography-layer" aria-label={`${firstName} ${lastName}`}>
+          <div className="founder-typography-layer" aria-label={`${resolvedFirstName} ${resolvedLastName}`}>
             <div className="founder-name-wrap founder-name-wrap--first">
               <h2 className="founder-name-line founder-name-line--first">
-                {firstName}
+                {resolvedFirstName}
               </h2>
             </div>
             <div className="founder-name-wrap founder-name-wrap--last">
               <h2 className="founder-name-line founder-name-line--last">
-                {lastName}
+                {resolvedLastName}
               </h2>
             </div>
           </div>
@@ -428,7 +440,32 @@ export default function FounderSection({
         </div>
 
         <div className="founder-bio-row">
-          <span className="founder-bio-label">{bioLabel}</span>
+          <div className="founder-profile-sidebar">
+            <span className="founder-bio-label">{bioLabel}</span>
+            <div className="founder-profile-switcher" role="group" aria-label="Switch leadership profile">
+              {ORGANIZATION_LEADERSHIP.map((member, idx) => {
+                const isSelected = idx === leaderIdx
+                return (
+                  <button
+                    key={member.id}
+                    type="button"
+                    className={`founder-profile-option ${isSelected ? 'is-selected' : ''}`}
+                    data-cursor="magnetic"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setImgStatus('loading')
+                      setLeaderIdx(idx)
+                    }}
+                  >
+                    <strong>
+                      0{idx + 1} · {member.fullName}
+                    </strong>
+                    <span>{member.role}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
 
           <div className="founder-bio-content">
             <p className="founder-bio-text">
@@ -438,6 +475,47 @@ export default function FounderSection({
                 </span>
               ))}
             </p>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: '16px',
+                paddingTop: '14px',
+                borderTop: '1px solid rgba(20, 20, 20, 0.12)',
+              }}
+            >
+              {PUBLISHED_TESTIMONIALS.map((quote) => (
+                <div key={quote.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <span style={{ fontSize: '14px', lineHeight: 1.45, color: '#141414', fontWeight: 500 }}>
+                    &ldquo;{quote.quote}&rdquo;
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
+                      fontSize: '9.5px',
+                      letterSpacing: '0.14em',
+                      textTransform: 'uppercase',
+                      color: '#880808',
+                    }}
+                  >
+                    {quote.author} · {quote.company}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                fontFamily: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
+                fontSize: '10px',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                color: '#52525b',
+              }}
+            >
+              PARTNER BRANDS: {FAKHRI_PARTNER_BRANDS.map((p) => p.name).join(' · ')}
+            </div>
 
             <div className="founder-links">
               <a
@@ -462,7 +540,15 @@ export default function FounderSection({
                   }
                 }}
               >
-                Products
+                Ecosystem Directory
+              </a>
+              <a
+                href={OFFICIAL_FAKHRI_IT_SERVICES.amazonSpnUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="magnetic"
+              >
+                Verify Amazon SPN ↗
               </a>
             </div>
           </div>

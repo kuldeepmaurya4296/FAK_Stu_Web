@@ -111,10 +111,10 @@ export function ReplayBurstOverlay({ burstId }: { burstId: number }) {
           ctx.closePath()
 
           if (cell.seed > 0.65) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${(intensity * 0.18 * globalFade).toFixed(3)})`
+            ctx.fillStyle = `rgba(136, 8, 8, ${(intensity * 0.22 * globalFade).toFixed(3)})`
             ctx.fill()
           }
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(intensity * 0.68 * globalFade).toFixed(3)})`
+          ctx.strokeStyle = `rgba(201, 29, 29, ${(intensity * 0.72 * globalFade).toFixed(3)})`
           ctx.lineWidth = 1.05
           ctx.stroke()
         }

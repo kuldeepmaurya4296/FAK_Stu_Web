@@ -111,10 +111,10 @@ const EmailWipeCanvas = forwardRef<FooterEmailWipeHandle>(function EmailWipeCanv
         ctx.closePath()
 
         ctx.fillStyle = seed > 0.48
-          ? `rgba(255, 255, 255, ${(alpha * 0.35).toFixed(3)})`
-          : `rgba(6, 6, 6, ${(alpha * 0.65).toFixed(3)})`
+          ? `rgba(136, 8, 8, ${(alpha * 0.38).toFixed(3)})`
+          : `rgba(20, 20, 20, ${(alpha * 0.48).toFixed(3)})`
         ctx.fill()
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.72).toFixed(3)})`
+        ctx.strokeStyle = `rgba(136, 8, 8, ${(alpha * 0.78).toFixed(3)})`
         ctx.lineWidth = 0.9
         ctx.stroke()
       }
@@ -173,7 +173,7 @@ export default function FooterSection({
 }) {
   const [copied, setCopied] = useState(false)
   const copyTimerRef = useRef<number | null>(null)
-  const email = 'hi@apekon.com'
+  const email = brand.email
 
   useEffect(() => {
     return () => {
@@ -204,7 +204,7 @@ export default function FooterSection({
       {reduceMotion && (
         <div className="footer-canvas-wrap" aria-hidden="true">
           <div className="footer-static-fallback">
-            <div className="footer-static-emblem">A</div>
+            <div className="footer-static-emblem">{brand.logoText}</div>
             <div className="footer-static-sphere" />
           </div>
         </div>
@@ -239,14 +239,30 @@ export default function FooterSection({
 
       <div className="footer-bottom-bar" ref={footerBottomRef}>
         <div className="footer-bar-left">
-          <a href={brand.social.instagram} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            INSTAGRAM
+          <span className="footer-social-label">FOLLOW</span>
+          <a href={brand.social.fakhriIt} target="_blank" rel="noreferrer" data-cursor="magnetic">
+            WEBSITE ↗
           </a>
-          <a href={brand.social.linkedin} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            LINKEDIN
+          <a href={brand.social.whatsapp} target="_blank" rel="noreferrer" data-cursor="magnetic">
+            WHATSAPP ↗
+          </a>
+          <a href={brand.social.amazonSpn} target="_blank" rel="noreferrer" data-cursor="magnetic">
+            AMAZON SPN ↗
+          </a>
+          <a href={brand.social.instagram} target="_blank" rel="noreferrer" data-cursor="magnetic">
+            INSTAGRAM ↗
           </a>
           <a href={brand.social.facebook} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            FACEBOOK
+            FACEBOOK ↗
+          </a>
+          <a href={brand.social.linkedin} target="_blank" rel="noreferrer" data-cursor="magnetic">
+            LINKEDIN ↗
+          </a>
+          <a href={brand.social.youtube} target="_blank" rel="noreferrer" data-cursor="magnetic">
+            YOUTUBE ↗
+          </a>
+          <a href={brand.social.x} target="_blank" rel="noreferrer" data-cursor="magnetic">
+            X ↗
           </a>
         </div>
 
@@ -264,8 +280,8 @@ export default function FooterSection({
         <div className="footer-bar-right">
           <a href="/terms-of-use" data-cursor="magnetic">TERMS</a>
           <a href="/privacy-policy" data-cursor="magnetic">PRIVACY</a>
-          <a href="/privacy-policy" data-cursor="magnetic">COOKIES</a>
-          <span>© 2026</span>
+          <a href="/refund-policy" data-cursor="magnetic">REFUNDS</a>
+          <span>© 2026 {brand.name.toUpperCase()}</span>
         </div>
       </div>
     </footer>

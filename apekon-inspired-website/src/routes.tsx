@@ -9,6 +9,11 @@ const App = lazy(() => import('./App'))
 const ProductPage = lazy(() => import('./pages/ProductPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 
+if (typeof window !== 'undefined' && window.location.pathname === '/') {
+  void import('./App')
+  void import('./components/SharedWebGLCanvas')
+}
+
 export function AppRoutes() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -135,14 +140,19 @@ export function AppRoutes() {
       <Suspense fallback={<div className="route-loader" aria-label="Loading page" />}>
         <Routes>
           <Route path="/" element={<App />} />
-          <Route path="/apekon-studio" element={<ProductPage kind="apekon-studio" />} />
-          <Route path="/tamplo-io" element={<ProductPage kind="tamplo-io" />} />
-          <Route path="/writerspec" element={<ProductPage kind="writerspec" />} />
-          <Route path="/northline" element={<ProductPage kind="northline" />} />
-          <Route path="/redform" element={<ProductPage kind="redform" />} />
-          <Route path="/fieldnote" element={<ProductPage kind="fieldnote" />} />
+          <Route path="/ecosystem/:slug" element={<ProductPage />} />
+          <Route path="/fakhri-it-services" element={<ProductPage kind="fakhri-it-services" />} />
+          <Route path="/feta" element={<ProductPage kind="feta" />} />
+          <Route path="/dmax" element={<ProductPage kind="dmax" />} />
+          <Route path="/flexsell" element={<ProductPage kind="flexsell-wholesale" />} />
+          <Route path="/flexsell-wholesale" element={<ProductPage kind="flexsell-wholesale" />} />
+          <Route path="/jamaat-cloud" element={<ProductPage kind="jamaat-cloud" />} />
+          <Route path="/fakhri-hrms" element={<ProductPage kind="fakhri-hrms" />} />
+          <Route path="/workspace" element={<ProductPage kind="workspace" />} />
+          <Route path="/workspace-2" element={<ProductPage kind="workspace" />} />
           <Route path="/privacy-policy" element={<LegalPage kind="privacy" />} />
           <Route path="/terms-of-use" element={<LegalPage kind="terms" />} />
+          <Route path="/refund-policy" element={<LegalPage kind="refund" />} />
           <Route path="*" element={<App />} />
         </Routes>
       </Suspense>

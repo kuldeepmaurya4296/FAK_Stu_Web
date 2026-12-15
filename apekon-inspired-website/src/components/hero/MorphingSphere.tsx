@@ -217,8 +217,8 @@ export function MorphingSphere({
         uPulse: { value: 0 },
         uBreathScale: { value: 1 },
         uCoreMix: { value: 0.55 },
-        uPrimaryColor: { value: new THREE.Color('#ffffff') },
-        uGlowColor: { value: new THREE.Color('#b8c4dc') },
+        uPrimaryColor: { value: new THREE.Color('#e4e4e7') },
+        uGlowColor: { value: new THREE.Color('#880808') },
       },
       vertexShader: LATTICE_VERTEX_SHADER,
       fragmentShader: LATTICE_FRAGMENT_SHADER,
@@ -240,8 +240,8 @@ export function MorphingSphere({
         uPulse: { value: 0 },
         uBreathScale: { value: 1 },
         uCoreMix: { value: 0.25 },
-        uPrimaryColor: { value: new THREE.Color('#dce4f4') },
-        uGlowColor: { value: new THREE.Color('#8290a8') },
+        uPrimaryColor: { value: new THREE.Color('#c91d1d') },
+        uGlowColor: { value: new THREE.Color('#610505') },
       },
       vertexShader: LATTICE_VERTEX_SHADER,
       fragmentShader: LATTICE_FRAGMENT_SHADER,
@@ -360,8 +360,10 @@ export function MorphingSphere({
       ? loopReveal
       : Math.max(reveal, sc.phase1 > 0.02 || sc.phase2 > 0.02 ? 1 : 0)
 
-    const visible = activeReveal > 0.005 && (isLoopCondensing || sc.phase3 < 0.995)
-    group.visible = visible
+    const renderMeshVisible = inViewRef.current && (isLoopCondensing || sc.phase3 < 0.995)
+    const visible = activeReveal > 0.005 && renderMeshVisible
+    // Keep subtree visible while in Hero so GPU compiles shaders during preloader behind overlay
+    group.visible = renderMeshVisible
 
     // Gentle vertical float at rest, easing smoothly back to exact center during Phase 1 & 2 zoom
     const calmScroll = isLoopCondensing
@@ -372,10 +374,11 @@ export function MorphingSphere({
 
     // Smooth planetary entrance scale multiplied by GSAP ScrollTrigger Phase 1 (1 -> 1.32) & Phase 2 (1.32 -> 6.5)
     const easedReveal = 1 - Math.pow(1 - activeReveal, 3)
-    const baseScale = activeReveal <= 0 ? 0.001 : 0.86 + 0.14 * easedReveal
+    const baseScale = activeReveal <= 0 ? 0.001 : 0.9 + 0.1 * easedReveal
     const scrollScale = isLoopCondensing ? 1 : sc.sphereScale
     const scaleCurve = baseScale * scrollScale
-    group.scale.setScalar(scaleCurve)
+    const prewarmTinyScale = activeReveal <= 0.005 ? 0.001 : scaleCurve
+    group.scale.setScalar(prewarmTinyScale)
 
     // Fixed full-viewport projection for implosion target & magnetic cursor (zero layout reads)
     const viewW = state.size.width
@@ -490,11 +493,11 @@ export function MorphingSphere({
     if (pulseRef.current < 0.0005) pulseRef.current = 0
     const audioEnergy = audioEnergyRef.current
 
-    // Autonomous sun-like turbulent agitation ("halchal"): triggers ~1.25s after planet arrives,
-    // runs for ~1.85s, then repeats gracefully every ~8.5s while resting in the hero
-    if (activeReveal >= 0.96 && arrivalElapsedRef.current === null) {
+    // Autonomous sun-like turbulent agitation ("halchal"): triggers ~0.65s after planet arrives,
+    // runs for ~1.75s, then repeats gracefully every ~8.5s while resting in the hero
+    if (activeReveal >= 0.95 && arrivalElapsedRef.current === null) {
       arrivalElapsedRef.current = elapsed
-      nextSurgeAtRef.current = elapsed + 1.25
+      nextSurgeAtRef.current = elapsed + 0.65
     }
     let surgeTarget = 0
     if (arrivalElapsedRef.current !== null && inViewRef.current && sc.phase1 < 0.15) {
@@ -503,7 +506,7 @@ export function MorphingSphere({
         nextSurgeAtRef.current = elapsed + 8.5
       }
       if (surgeStartRef.current !== null) {
-        const surgeDuration = 1.85
+        const surgeDuration = 1.75
         const t = (elapsed - surgeStartRef.current) / surgeDuration
         if (t >= 1) {
           surgeStartRef.current = null
@@ -604,7 +607,7 @@ export function MorphingSphere({
         <pointsMaterial
           ref={nodesMatRef}
           size={0.036}
-          color="#ffffff"
+          color="#f4f4f5"
           transparent
           opacity={0.65}
           depthWrite={false}

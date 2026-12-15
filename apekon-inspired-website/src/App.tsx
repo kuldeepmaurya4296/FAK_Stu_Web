@@ -7,6 +7,7 @@ import { Menu, X } from 'lucide-react'
 import { brand } from './config/brand'
 import { navigation } from './config/navigation'
 import { services } from './data/services'
+import { SHOWCASE_PRODUCTS } from './data/showcase'
 import ProductsShowcase from './components/ProductsShowcase'
 import IndustriesSection from './components/IndustriesSection'
 import FounderSection from './components/FounderSection'
@@ -27,8 +28,8 @@ const SharedWebGLCanvas = lazy(() => import('./components/SharedWebGLCanvas'))
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
 
-function ApekonLogo() {
-  const [text, setText] = useState('apekón')
+function FakhriLogo() {
+  const [text, setText] = useState('Fakhri')
   const [hovered, setHovered] = useState(false)
   const timerRef = useRef<number | null>(null)
   const reducedMotion = useReducedMotion()
@@ -47,7 +48,7 @@ function ApekonLogo() {
         setText(target)
         return
       }
-      const glyphs = 'απεικόνΛΞΔΣΩ#%01'
+      const glyphs = 'FAKHRI2.0#%01'
       let iteration = 0
       timerRef.current = window.setInterval(() => {
         iteration += 0.55
@@ -73,28 +74,28 @@ function ApekonLogo() {
 
   const handleEnter = () => {
     setHovered(true)
-    scrambleTo('απεικόν')
+    scrambleTo('FAKHRI®')
   }
 
   const handleLeave = () => {
     setHovered(false)
-    scrambleTo('apekón')
+    scrambleTo('Fakhri')
   }
 
   return (
     <a
       className={`wordmark scramble-wordmark ${hovered ? 'is-hovered' : ''}`}
       href="#top"
-      aria-label="apekón home"
+      aria-label="Fakhri IT Services home"
       data-cursor="magnetic"
       onPointerEnter={handleEnter}
       onPointerLeave={handleLeave}
       onFocus={handleEnter}
       onBlur={handleLeave}
     >
-      <span className="wordmark__main">{reducedMotion ? (hovered ? 'απεικόν' : 'apekón') : text}</span>
+      <span className="wordmark__main">{reducedMotion ? (hovered ? 'FAKHRI®' : 'Fakhri') : text}</span>
       <span className="wordmark__say" aria-hidden={!hovered}>
-        SAY IT: A·PE·KÓN
+        ONE ORGANIZATION • EST. 2016
       </span>
     </a>
   )
@@ -113,7 +114,7 @@ function App() {
   const [povSilkActive, setPovSilkActive] = useState(false)
   const [darkBackdropVisible, setDarkBackdropVisible] = useState(true)
   const [workActive, setWorkActive] = useState(false)
-  const [settledCards, setSettledCards] = useState<boolean[]>([false, false, false])
+  const [settledCards, setSettledCards] = useState<boolean[]>(() => SHOWCASE_PRODUCTS.map(() => false))
   const [activeServiceIdx, setActiveServiceIdx] = useState(0)
   const [activeIndustryIdx, setActiveIndustryIdx] = useState(0)
   const [industryCtaRevealed, setIndustryCtaRevealed] = useState(false)
@@ -223,9 +224,9 @@ function App() {
         { label: '00 / THE OPENING', y: 0 },
         { label: '01 / POINT OF VIEW', y: yPovFallback },
         { label: '02 / WHAT WE OFFER', y: queryTop('#services', maxScroll) },
-        { label: '03 / SELECTED WORK', y: queryTop('#work', maxScroll) },
-        { label: '04 / INDUSTRIES', y: queryTop('#industries', maxScroll) },
-        { label: '05 / THE FOUNDER', y: queryTop('#team', maxScroll) },
+        { label: '03 / ECOSYSTEM DIRECTORY', y: queryTop('#work', maxScroll) },
+        { label: '04 / STANDING & BRANCHES', y: queryTop('#industries', maxScroll) },
+        { label: '05 / LEADERSHIP', y: queryTop('#team', maxScroll) },
         { label: '06 / CONTACT', y: maxScroll },
       ]
       setTourActive(true)
@@ -322,15 +323,15 @@ function App() {
       .to(scrollProxy, { y: yServicesTop, duration: 1.75, ease: 'power2.inOut' })
       .to(scrollProxy, { y: yServicesEnd, duration: 4.8, ease: 'none' })
       .to({}, { duration: 0.85 })
-      .call(() => setTourStage('03 / PRODUCTS & RESEARCH'))
+      .call(() => setTourStage('03 / ECOSYSTEM DIRECTORY'))
       .to(scrollProxy, { y: yWorkTop, duration: 1.5, ease: 'power2.inOut' })
       .to(scrollProxy, { y: yWorkEnd, duration: 4.1, ease: 'none' })
       .to({}, { duration: 1.0 })
-      .call(() => setTourStage('04 / INDUSTRIES'))
+      .call(() => setTourStage('04 / STANDING & BRANCHES'))
       .to(scrollProxy, { y: yIndustriesTop, duration: 1.5, ease: 'power2.inOut' })
       .to(scrollProxy, { y: yIndustriesEnd, duration: 5.2, ease: 'none' })
       .to({}, { duration: 1.05 })
-      .call(() => setTourStage('05 / THE FOUNDER'))
+      .call(() => setTourStage('05 / LEADERSHIP'))
       .to(scrollProxy, { y: yTeam, duration: 1.65, ease: 'power2.inOut' })
       .to(scrollProxy, { y: yTeamEnd, duration: 2.6, ease: 'none' })
       .to(scrollProxy, { y: Math.min(maxScroll, yTeamEnd + 360), duration: 1.8, ease: 'sine.inOut' })
@@ -487,10 +488,9 @@ function App() {
   }, [toggleSound])
 
   useEffect(() => {
-    document.title = 'apekón | Digital Product Strategy, Engineering & Research'
-    document.querySelector('meta[name="description"]')?.setAttribute('content', 'We turn ambitious ideas into scalable digital products through strategy, engineering and research.')
+    document.title = 'Fakhri Business Ecosystem | Verticals, Software Products & Platforms'
+    document.querySelector('meta[name="description"]')?.setAttribute('content', `${brand.tagline} ${brand.description}`)
     let revealListener: (() => void) | undefined
-    let preloaderDoneListener: (() => void) | undefined
 
     const syncHudSection = (light: boolean, label: string) => {
       if (hudLightRef.current !== light) {
@@ -504,7 +504,7 @@ function App() {
     }
 
     const syncBackdropState = () => {
-      const nextDark = !(povFullOpaqueRef.current && !servicesApproachRef.current)
+      const nextDark = !povFullOpaqueRef.current || loopActiveRef.current
       if (darkBackdropRef.current !== nextDark) {
         darkBackdropRef.current = nextDark
         setDarkBackdropVisible(nextDark)
@@ -550,10 +550,9 @@ function App() {
       gsap.set('.hero-status', { y: 18, opacity: 0, force3D: true })
       gsap.set('.hud-section-label', { y: 18, opacity: 0, force3D: true })
 
-      const scheduleImplosion = () => {
+      const scheduleImplosion = (delaySec = 0.08) => {
         implosionDelayRef.current?.kill()
-        // 1s after the outward reveal completes, trigger the inverse triangle grid implosion
-        implosionDelayRef.current = gsap.delayedCall(1.0, () => setImplosionActive(true))
+        implosionDelayRef.current = gsap.delayedCall(delaySec, () => setImplosionActive(true))
       }
 
       const playHeroSequence = () => {
@@ -583,8 +582,8 @@ function App() {
               x: 0,
               y: 0,
               scale: 1,
-              duration: 1.25,
-              ease: 'power4.inOut',
+              duration: 1.05,
+              ease: 'power3.inOut',
               force3D: true,
               onComplete: () => {
                 gsap.set(wordmark, { clearProps: 'transform,transformOrigin,zIndex' })
@@ -597,22 +596,22 @@ function App() {
         }
 
         gsap.timeline({ defaults: { ease: 'power3.out', force3D: true } })
-          .to('.hud-navigation a', { y: 0, opacity: 1, duration: 0.45, stagger: 0.07, ease: 'power2.out' }, 0.35)
-          .to('.hero-line', { yPercent: 0, opacity: 1, rotationX: 0, duration: 0.68, stagger: 0.1, ease: 'power4.out' }, 0.42)
-          .to('.hero-badge', { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' }, 1.05)
-          .to('.take-tour', { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, 0.9)
-          .to('.hero-status, .hud-section-label', { y: 0, opacity: 1, duration: 0.6 }, 1)
+          .to('.hud-navigation a', { y: 0, opacity: 1, duration: 0.42, stagger: 0.05, ease: 'power2.out' }, 0.22)
+          .to('.hero-line', { yPercent: 0, opacity: 1, rotationX: 0, duration: 0.62, stagger: 0.075, ease: 'power4.out' }, 0.28)
+          .to('.hero-badge', { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 0.72)
+          .to('.take-tour', { y: 0, opacity: 1, duration: 0.52, ease: 'power2.out' }, 0.64)
+          .to('.hero-status, .hud-section-label', { y: 0, opacity: 1, duration: 0.52 }, 0.68)
+
+        scheduleImplosion(0.62)
       }
 
       const alreadyLoaded = !document.querySelector('.preloader')
       if (alreadyLoaded) {
         playHeroSequence()
-        scheduleImplosion()
+        scheduleImplosion(0.08)
       } else {
         revealListener = playHeroSequence
-        preloaderDoneListener = scheduleImplosion
         window.addEventListener('fakhri:hero-reveal', revealListener, { once: true })
-        window.addEventListener('fakhri:preloader-complete', preloaderDoneListener, { once: true })
       }
 
       // Pinned 3-phase ScrollTrigger sequence (scrub: 1): Dark Hero -> Sphere Expansion -> Isometric Triangle Wipe -> #F4F4F4 01 POINT OF VIEW
@@ -767,8 +766,8 @@ function App() {
           trigger: servicesSection,
           start: 'top 48%',
           end: 'bottom 48%',
-          onEnter: () => syncHudSection(false, '02 • WHAT WE OFFER'),
-          onEnterBack: () => syncHudSection(false, '02 • WHAT WE OFFER'),
+          onEnter: () => syncHudSection(true, '02 • WHAT WE OFFER'),
+          onEnterBack: () => syncHudSection(true, '02 • WHAT WE OFFER'),
           onLeaveBack: () => syncHudSection(true, '01 • POINT OF VIEW'),
         })
       }
@@ -808,8 +807,8 @@ function App() {
           trigger: workSection,
           start: 'top 48%',
           end: 'bottom 48%',
-          onEnter: () => syncHudSection(false, '03 • PRODUCTS & RESEARCH'),
-          onEnterBack: () => syncHudSection(false, '03 • PRODUCTS & RESEARCH'),
+          onEnter: () => syncHudSection(true, '03 • ECOSYSTEM DIRECTORY'),
+          onEnterBack: () => syncHudSection(true, '03 • ECOSYSTEM DIRECTORY'),
         })
       }
 
@@ -819,10 +818,10 @@ function App() {
           trigger: stackingDeck,
           start: 'top 22%',
           end: 'bottom 36%',
-          onEnter: () => syncHudSection(true, '03 • PRODUCTS & RESEARCH'),
-          onEnterBack: () => syncHudSection(true, '03 • PRODUCTS & RESEARCH'),
-          onLeave: () => syncHudSection(false, '04 • INDUSTRIES'),
-          onLeaveBack: () => syncHudSection(false, '03 • PRODUCTS & RESEARCH'),
+          onEnter: () => syncHudSection(true, '03 • ECOSYSTEM DIRECTORY'),
+          onEnterBack: () => syncHudSection(true, '03 • ECOSYSTEM DIRECTORY'),
+          onLeave: () => syncHudSection(true, '04 • STANDING & BRANCHES'),
+          onLeaveBack: () => syncHudSection(true, '03 • ECOSYSTEM DIRECTORY'),
         })
       }
 
@@ -945,7 +944,7 @@ function App() {
           },
         })
 
-        // Entry (0-25%): Slide Andreas & Zorpidis cleanly in over portrait while stage enters view
+        // Entry (0-25%): Slide Founder first and last name cleanly in over portrait while stage enters view
         gsap.fromTo(
           '.founder-name-line--first',
           { x: '6vw', y: 40, opacity: 0 },
@@ -1043,7 +1042,7 @@ function App() {
 
         gsap.fromTo(
           '.founder-bio-word',
-          { opacity: 0.3 },
+          { opacity: 0.25 },
           {
             opacity: 1,
             stagger: 0.04,
@@ -1128,9 +1127,9 @@ function App() {
       }
 
       const tailSections: Array<{ selector: string; light: boolean; label: string }> = [
-        { selector: '#industries', light: false, label: '04 • INDUSTRIES' },
-        { selector: '#team', light: false, label: '05 • THE FOUNDER' },
-        { selector: '#contact', light: false, label: '06 • CONTACT' },
+        { selector: '#industries', light: true, label: '04 • STANDING & BRANCHES' },
+        { selector: '#team', light: true, label: '05 • LEADERSHIP' },
+        { selector: '#contact', light: true, label: '06 • CONTACT' },
       ]
 
       tailSections.forEach(({ selector, light, label }) => {
@@ -1173,6 +1172,7 @@ function App() {
             if (loopActiveRef.current !== self.isActive) {
               loopActiveRef.current = self.isActive
               setLoopActive(self.isActive)
+              syncBackdropState()
             }
           },
           onLeaveBack: () => {
@@ -1181,7 +1181,7 @@ function App() {
               hudFooterRef.current = true
               setHudFooterMode(true)
             }
-            syncHudSection(false, '06 • CONTACT')
+            syncHudSection(true, '06 • CONTACT')
           },
           onUpdate: (self) => {
             if (loopWrapLockRef.current) return
@@ -1200,13 +1200,13 @@ function App() {
               footerBottomRef.current.style.transform = `translate3d(0, ${(-exitT * 14).toFixed(1)}px, 0)`
             }
 
-            // Transition HUD from Footer mode cleanly back to Hero resting label
+            // Transition HUD cleanly from White Footer mode back to Black+Red Hero mode
             const nextHudFooter = lp < 0.32
             if (hudFooterRef.current !== nextHudFooter) {
               hudFooterRef.current = nextHudFooter
               setHudFooterMode(nextHudFooter)
             }
-            syncHudSection(false, lp >= 0.32 ? '01 • POINT OF VIEW' : '06 • CONTACT')
+            syncHudSection(lp < 0.45, lp >= 0.45 ? '01 • POINT OF VIEW' : '06 • CONTACT')
 
             // Fade in Hero loop clone cleanly at bottom of buffer (lp 0.56 -> 0.94)
             const inT = gsap.utils.clamp(0, 1, (lp - 0.56) / 0.36)
@@ -1284,15 +1284,16 @@ function App() {
       context.revert()
       implosionDelayRef.current?.kill()
       if (revealListener) window.removeEventListener('fakhri:hero-reveal', revealListener)
-      if (preloaderDoneListener) window.removeEventListener('fakhri:preloader-complete', preloaderDoneListener)
     }
   }, [])
 
   useEffect(() => {
     if (reducedMotion) return
     const lenis = new Lenis({
-      lerp: 0.08,
+      lerp: 0.055,
       smoothWheel: true,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.08,
     })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
@@ -1415,7 +1416,7 @@ function App() {
   return (
     <main>
       <header className={`header ${hudLight ? 'is-light-hud' : ''}`}>
-        <ApekonLogo />
+        <FakhriLogo />
         <button className="menu-button" data-cursor="magnetic" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="main-navigation" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>
           <span>{menuOpen ? 'Close' : 'Menu'}</span>{menuOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
@@ -1425,8 +1426,8 @@ function App() {
         {[
           ['ABOUT', '#point-of-view'],
           ['SERVICES', '#services'],
-          ['PRODUCTS', '#work'],
-          ['EXPERIENCE', '#industries'],
+          ['ECOSYSTEM', '#work'],
+          ['STANDING', '#industries'],
           ['CONTACT', '#contact'],
         ].map(([label, href]) => (
           <a
@@ -1451,7 +1452,7 @@ function App() {
       </div>
 
       <div className={`hero-status ${hudLight ? 'is-light-hud' : ''} ${hudFooterMode ? 'is-footer-offset' : ''}`}>
-        <span>INDIA • WORLDWIDE</span>
+        <span>{brand.location.toUpperCase()}</span>
         <button
           type="button"
           data-cursor="magnetic"
@@ -1517,21 +1518,21 @@ function App() {
 
           <div className="hero-copy" ref={heroCopyRef}>
             <h1>
-              <span className="hero-line-mask"><span className="hero-line">We turn ambitious ideas</span></span>
-              <span className="hero-line-mask"><span className="hero-line">into scalable digital</span></span>
-              <span className="hero-line-mask"><span className="hero-line">products through</span></span>
-              <span className="hero-line-mask"><span className="hero-line">strategy, engineering</span></span>
-              <span className="hero-line-mask"><span className="hero-line">and research.</span></span>
+              <span className="hero-line-mask"><span className="hero-line">One Fakhri</span></span>
+              <span className="hero-line-mask"><span className="hero-line">ecosystem across</span></span>
+              <span className="hero-line-mask"><span className="hero-line">commerce, training,</span></span>
+              <span className="hero-line-mask"><span className="hero-line">marketing and</span></span>
+              <span className="hero-line-mask"><span className="hero-line">software systems.</span></span>
             </h1>
             <span className="hero-badge" aria-hidden="true">
-              <svg viewBox="0 0 788.53 741.67" fill="currentColor" aria-hidden="true">
-                <path d="M432.27,.01c100.04-.75,156.9,37.47,187.27,112.2,11.15,27.42,19.53,55.75,25.97,84.44,16.97,75.53,49.85,143.49,93.14,207.17,23.08,33.94,41.76,70.5,48,111.65,5.61,37.01-.11,71.18-34.31,93.9-26.89,17.86-55.9,17.31-84.81,6.08-40.02-15.55-68.59-45.25-93.2-79.12-40.08-55.16-66.38-117.35-91.36-180.2-9.53-23.98-18.82-48.11-29.38-71.64-34.26-76.31-97.65-97.7-170.41-55.74-50.34,29.03-86.31,71.97-106.41,126.75-15.77,42.98-.46,71.31,43.49,84.49,29.5,8.85,60.04,9.11,90.42,10.58,22.24,1.08,44.59,1.21,66.69,3.59,39.38,4.23,72.85,21.31,100.15,50.15,52.61,55.58,79.47,122.59,87.36,197.86,.99,9.41,1.15,19.1-2.64,28.22-5.41,13.02-15.95,15.12-25.25,4.58-8.84-10.03-13.28-22.62-18.27-34.75-6.56-15.93-13.21-31.78-21.71-46.82-32.61-57.71-97.83-82.17-160.38-60.34-24.22,8.45-46.19,21.02-67.22,35.39-21.36,14.6-42.41,29.69-65.4,41.67-33.68,17.55-69.34,23.88-106.93,16.95C40.89,676.68,2.38,630.9,.15,573.02c-1.78-46.21,12.06-87.65,37-125.84,29.72-45.49,67.09-84.68,104.01-124.12,51.34-54.83,94-115.22,123.24-184.72,7.21-17.15,16.44-33.28,26.02-49.27C326.98,28.11,381.88,.8,432.27,.01Z" />
+              <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+                <path d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
               </svg>
             </span>
           </div>
 
           <div className="hero-statement" ref={heroStatementRef} aria-live="polite">
-            <p>From AI that writes like you to interfaces controlled by your thoughts.</p>
+            <p>{brand.tagline}</p>
           </div>
 
           <div className="take-tour-wrap" ref={takeTourWrapRef}>
@@ -1557,9 +1558,9 @@ function App() {
           <LightSilkCanvas active={povSilkActive} />
           <div className="pov-inner">
             <div className="pov-copy" ref={povCopyRef}>
-              <h2>We see the business behind the technology.</h2>
+              <h2>Every business vertical built to stand on its own.</h2>
               <p className="pov-desc">
-                {brand.description} We connect strategy, creativity and engineering to architect systems rooted in durable demand and measurable human outcomes.
+                {brand.description} Founded in Koh-E-Fiza, Bhopal in {brand.established}, connecting Fakhri IT Services ({brand.badge}), FETA, DMAX, FlexSell Wholesale, Jamaat Cloud, Fakhri HRMS, and Workspace.
               </p>
             </div>
           </div>
@@ -1575,11 +1576,11 @@ function App() {
           <div className="section-meta reveal"><span>02</span><span>What we offer</span></div>
           <div className="offer-intro reveal">
             <h2>
-              <span>The thinking.</span>
-              <span>The build.</span>
-              <span>The way forward.</span>
+              <span>The verticals.</span>
+              <span>The software.</span>
+              <span>One ecosystem.</span>
             </h2>
-            <p>Bring us the challenge: a brand to define, an AI architecture to harden, or an interface ready to pioneer.</p>
+            <p>Explore Fakhri IT Services, FETA Academy, DMAX Marketing, FlexSell Wholesale, Jamaat Cloud, Fakhri HRMS, and Workspace — defined clearly with verified links.</p>
           </div>
 
           <div className="offer-split">
@@ -1642,8 +1643,8 @@ function App() {
 
       <section className="section work" id="work">
         <div className="work-header">
-          <div className="section-meta reveal"><span>03</span><span>Products &amp; Research</span></div>
-          <h2 className="reveal">Ideas, put to work.</h2>
+          <div className="section-meta reveal"><span>03</span><span>Ecosystem Directory</span></div>
+          <h2 className="reveal">Seven focused initiatives.</h2>
         </div>
 
         <ProductsShowcase
@@ -1663,8 +1664,6 @@ function App() {
       </div>
 
       <FounderSection
-        firstName="Andreas"
-        lastName="Zorpidis"
         entered={founderEntered}
         reduceMotion={Boolean(reducedMotion)}
         onNavigate={scrollToSection}
@@ -1689,15 +1688,15 @@ function App() {
         <div className="footer-loop-stage" ref={loopStageRef} aria-hidden="true">
           <div className="hero-copy loop-hero-copy" ref={loopHeroCopyRef}>
             <h1>
-              <span className="hero-line-mask"><span className="hero-line">We turn ambitious ideas</span></span>
-              <span className="hero-line-mask"><span className="hero-line">into scalable digital</span></span>
-              <span className="hero-line-mask"><span className="hero-line">products through</span></span>
-              <span className="hero-line-mask"><span className="hero-line">strategy, engineering</span></span>
-              <span className="hero-line-mask"><span className="hero-line">and research.</span></span>
+              <span className="hero-line-mask"><span className="hero-line">One Fakhri</span></span>
+              <span className="hero-line-mask"><span className="hero-line">ecosystem across</span></span>
+              <span className="hero-line-mask"><span className="hero-line">commerce, training,</span></span>
+              <span className="hero-line-mask"><span className="hero-line">marketing and</span></span>
+              <span className="hero-line-mask"><span className="hero-line">software systems.</span></span>
             </h1>
             <span className="hero-badge" aria-hidden="true">
-              <svg viewBox="0 0 788.53 741.67" fill="currentColor" aria-hidden="true">
-                <path d="M432.27,.01c100.04-.75,156.9,37.47,187.27,112.2,11.15,27.42,19.53,55.75,25.97,84.44,16.97,75.53,49.85,143.49,93.14,207.17,23.08,33.94,41.76,70.5,48,111.65,5.61,37.01-.11,71.18-34.31,93.9-26.89,17.86-55.9,17.31-84.81,6.08-40.02-15.55-68.59-45.25-93.2-79.12-40.08-55.16-66.38-117.35-91.36-180.2-9.53-23.98-18.82-48.11-29.38-71.64-34.26-76.31-97.65-97.7-170.41-55.74-50.34,29.03-86.31,71.97-106.41,126.75-15.77,42.98-.46,71.31,43.49,84.49,29.5,8.85,60.04,9.11,90.42,10.58,22.24,1.08,44.59,1.21,66.69,3.59,39.38,4.23,72.85,21.31,100.15,50.15,52.61,55.58,79.47,122.59,87.36,197.86,.99,9.41,1.15,19.1-2.64,28.22-5.41,13.02-15.95,15.12-25.25,4.58-8.84-10.03-13.28-22.62-18.27-34.75-6.56-15.93-13.21-31.78-21.71-46.82-32.61-57.71-97.83-82.17-160.38-60.34-24.22,8.45-46.19,21.02-67.22,35.39-21.36,14.6-42.41,29.69-65.4,41.67-33.68,17.55-69.34,23.88-106.93,16.95C40.89,676.68,2.38,630.9,.15,573.02c-1.78-46.21,12.06-87.65,37-125.84,29.72-45.49,67.09-84.68,104.01-124.12,51.34-54.83,94-115.22,123.24-184.72,7.21-17.15,16.44-33.28,26.02-49.27C326.98,28.11,381.88,.8,432.27,.01Z" />
+              <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+                <path d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
               </svg>
             </span>
           </div>

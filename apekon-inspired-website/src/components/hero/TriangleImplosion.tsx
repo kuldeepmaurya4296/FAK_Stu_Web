@@ -33,7 +33,7 @@ export function TriangleImplosion({
       transparent: true,
       depthTest: false,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       uniforms: {
         uResolution: { value: new THREE.Vector2(1280, 720) },
         uDpr: { value: 1 },
@@ -69,11 +69,10 @@ export function TriangleImplosion({
       cy = 0.5
     }
 
-    const active = visible && effIntensity > 0.002
     if (meshRef.current) {
-      meshRef.current.visible = active
+      meshRef.current.visible = visible
     }
-    if (!active || !gridMatRef.current) return
+    if (!visible || !gridMatRef.current) return
 
     gridMatRef.current.uniforms.uResolution.value.set(
       state.size.width * state.viewport.dpr,

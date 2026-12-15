@@ -28,19 +28,19 @@ function hashCell(a: number, b: number): number {
 
 const SILK_PALETTES = {
   light: {
-    base: '#F4F4F4',
-    stopMid: 'rgba(225, 226, 231, 0.55)',
-    stopCrest: 'rgba(255, 255, 255, 0.85)',
-    stopFade: 'rgba(244, 244, 244, 0)',
-    vignetteCenter: 'rgba(255, 255, 255, 0.34)',
-    vignetteEdge: 'rgba(232, 233, 237, 0.48)',
+    base: '#FFFFFF',
+    stopMid: 'rgba(244, 244, 245, 0.72)',
+    stopCrest: 'rgba(255, 255, 255, 0.96)',
+    stopFade: 'rgba(255, 255, 255, 0)',
+    vignetteCenter: 'rgba(255, 255, 255, 0.4)',
+    vignetteEdge: 'rgba(242, 242, 244, 0.5)',
   },
   dark: {
     base: '#060606',
-    stopMid: 'rgba(18, 19, 23, 0.72)',
-    stopCrest: 'rgba(38, 39, 46, 0.42)',
+    stopMid: 'rgba(42, 6, 8, 0.72)',
+    stopCrest: 'rgba(90, 10, 12, 0.42)',
     stopFade: 'rgba(6, 6, 6, 0)',
-    vignetteCenter: 'rgba(22, 23, 27, 0.24)',
+    vignetteCenter: 'rgba(24, 4, 5, 0.24)',
     vignetteEdge: 'rgba(4, 4, 5, 0.65)',
   },
 } as const
@@ -325,20 +325,20 @@ export const Phase3ShockwaveCanvas = forwardRef<Phase3ShockwaveHandle>(
       }
 
       const prevComp = ctx.globalCompositeOperation
-      ctx.globalCompositeOperation = 'screen'
+      ctx.globalCompositeOperation = 'source-over'
       ctx.lineWidth = 1.25
 
       const channels: Array<{ dx: number; dy: number; color: string }> = [
-        { dx: 2.6, dy: -1.1, color: 'rgba(255, 38, 62, ' },
-        { dx: 0, dy: 0, color: 'rgba(54, 255, 168, ' },
-        { dx: -2.6, dy: 1.1, color: 'rgba(66, 132, 255, ' },
+        { dx: 1.8, dy: -0.8, color: 'rgba(201, 29, 29, ' },
+        { dx: 0, dy: 0, color: 'rgba(255, 255, 255, ' },
+        { dx: -1.8, dy: 0.8, color: 'rgba(17, 17, 17, ' },
       ]
 
       for (let ch = 0; ch < channels.length; ch++) {
         const { dx, dy, color } = channels[ch]
         for (let i = 0; i < rgbEdges.length; i++) {
           const { cell, alpha } = rgbEdges[i]
-          ctx.strokeStyle = `${color}${(alpha * 0.78).toFixed(3)})`
+          ctx.strokeStyle = `${color}${(alpha * 0.82).toFixed(3)})`
           ctx.beginPath()
           ctx.moveTo(cell.x0 + dx, cell.y0 + dy)
           ctx.lineTo(cell.x1 + dx, cell.y1 + dy)
