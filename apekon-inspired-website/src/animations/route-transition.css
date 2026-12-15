@@ -1,0 +1,29 @@
+.route-transition {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.route-transition__triangle {
+  position: absolute;
+  display: block;
+  background: var(--color-background, #080808);
+  transform: scale(0);
+  transform-origin: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.route-transition__triangle:nth-child(11n + 4),
+.route-transition__triangle:nth-child(13n + 2) {
+  background: var(--brand-red-deep, #b80f19);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-transition {
+    display: none;
+  }
+}
