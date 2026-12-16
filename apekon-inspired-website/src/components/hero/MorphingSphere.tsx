@@ -133,6 +133,7 @@ export function MorphingSphere({
   const prevSoundRef = useRef(soundOn)
 
   const pointerWindowRef = useRef({ x: 0, y: 0, active: false, overHud: false })
+  const latestProjectionRef = useRef({ cx: 0, cy: 0, radiusPx: 220, visible: false })
   const scratchRef = useRef({
     ndc: new THREE.Vector2(),
     worldCenter: new THREE.Vector3(),
@@ -286,9 +287,10 @@ export function MorphingSphere({
       downPos = null
       if (moved > 8 || !inViewRef.current) return
       if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select, nav, .menu-panel')) return
-      const heroEl = document.querySelector('.hero-stage')
-      const clickedInsideHero = event.target instanceof Element && heroEl?.contains(event.target)
-      if ((isHoveringRef.current || clickedInsideHero) && progressRef.current.sphereReveal > 0.35) {
+      const proj = latestProjectionRef.current
+      const magneticRadius = Math.max(130, proj.radiusPx * 1.75)
+      const distToSphere = Math.hypot(event.clientX - proj.cx, event.clientY - proj.cy)
+      if ((isHoveringRef.current || (proj.visible && distToSphere <= magneticRadius)) && progressRef.current.sphereReveal > 0.35) {
         pulseRef.current = 1.0
         onTogglePlay()
       }
@@ -327,6 +329,7 @@ export function MorphingSphere({
       group.visible = false
       isHoveringRef.current = false
       hoverStrengthRef.current = 0
+      latestProjectionRef.current = { cx: 0, cy: 0, radiusPx: 0, visible: false }
       if (wasProjectedVisibleRef.current) {
         wasProjectedVisibleRef.current = false
         onProjectionUpdate({
@@ -366,23 +369,27 @@ export function MorphingSphere({
     group.visible = renderMeshVisible
 
     // Gentle vertical float at rest, easing smoothly back to exact center during Phase 1 & 2 zoom
+    const viewW = state.size.width
+    const viewH = state.size.height
+    const portraitFactor =
+      viewW > 0 && viewH > 0 ? THREE.MathUtils.clamp(viewW / viewH / 0.88, 0.56, 1) : 1
     const calmScroll = isLoopCondensing
       ? THREE.MathUtils.smoothstep(lp, 0.55, 0.95)
       : 1 - THREE.MathUtils.smoothstep(sc.phase1, 0.1, 0.85)
+    const portraitLift = (1 - portraitFactor) * 1.15 * calmScroll
     const floatY = Math.sin(elapsed * 0.9) * 0.045 * calmScroll
-    group.position.set(0, 0.04 * calmScroll + floatY, 0)
+    group.position.set(0, 0.04 * calmScroll + portraitLift + floatY, 0)
 
     // Smooth planetary entrance scale multiplied by GSAP ScrollTrigger Phase 1 (1 -> 1.32) & Phase 2 (1.32 -> 6.5)
     const easedReveal = 1 - Math.pow(1 - activeReveal, 3)
     const baseScale = activeReveal <= 0 ? 0.001 : 0.9 + 0.1 * easedReveal
+    const portraitScale = THREE.MathUtils.lerp(portraitFactor, 1, sc.phase2)
     const scrollScale = isLoopCondensing ? 1 : sc.sphereScale
-    const scaleCurve = baseScale * scrollScale
+    const scaleCurve = baseScale * portraitScale * scrollScale
     const prewarmTinyScale = activeReveal <= 0.005 ? 0.001 : scaleCurve
     group.scale.setScalar(prewarmTinyScale)
 
     // Fixed full-viewport projection for implosion target & magnetic cursor (zero layout reads)
-    const viewW = state.size.width
-    const viewH = state.size.height
     group.updateMatrixWorld()
     group.getWorldPosition(s.worldCenter)
     s.cameraRight.set(1, 0, 0).applyQuaternion(state.camera.quaternion)
@@ -468,6 +475,7 @@ export function MorphingSphere({
     isHoveringRef.current = hovering
     const projectedVisible = visible && activeReveal > 0.45 && (isLoopCondensing || sc.phase2 < 0.25)
     wasProjectedVisibleRef.current = projectedVisible
+    latestProjectionRef.current = { cx, cy, radiusPx, visible: projectedVisible }
     onProjectionUpdate({
       cx,
       cy,

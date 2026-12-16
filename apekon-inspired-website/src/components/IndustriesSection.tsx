@@ -10,7 +10,7 @@ export default function IndustriesSection({
 }: {
   activeIdx: number
   ctaRevealed: boolean
-  onContactClick?: () => void
+  onContactClick?: (triggerEl?: HTMLElement | null) => void
   reduceMotion?: boolean
 }) {
   return (
@@ -97,14 +97,16 @@ export default function IndustriesSection({
                   href="#contact"
                   className="industry-cta-link"
                   data-cursor="magnetic"
+                  data-magnetic-say="DO YOU FEEL IT?|DO YOU FEEL THE TENSION?"
+                  data-magnetic-radius="160"
                   onClick={(e) => {
                     if (onContactClick) {
                       e.preventDefault()
-                      onContactClick()
+                      onContactClick(e.currentTarget)
                     }
                   }}
                 >
-                  <span>Connect with Fakhri.</span>
+                  <span>Let&rsquo;s talk.</span>
                   <ArrowUpRight size={38} strokeWidth={1.65} />
                 </a>
               </div>

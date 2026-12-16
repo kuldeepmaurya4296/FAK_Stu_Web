@@ -2,13 +2,13 @@ html,
 body,
 #root {
   min-height: 100%;
-  background: #060606;
-  color: #ffffff;
+  background: #ffffff;
+  color: #141414;
 }
 
 #root .hero-stage {
   background: transparent;
-  color: #ffffff;
+  color: #141414;
 }
 
 #root .hero-orb-static {
@@ -35,7 +35,7 @@ body,
 
 #root .product-stack-card,
 #root .showcase-card {
-  background: #ffffff;
+  background: linear-gradient(155deg, #ffffff 0%, #fcfbfc 68%, #fdf5f5 100%);
   color: #141414;
 }
 
@@ -69,7 +69,7 @@ body,
   background: transparent;
 }
 
-#root .footer {
+#root footer.footer:not(.footer-stage) {
   background: #ffffff;
   color: #141414;
   border-top: 1px solid rgba(20, 20, 20, 0.14);
@@ -115,4 +115,60 @@ input:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--brand-red-light, #c91d1d);
   outline-offset: 3px;
+}
+
+html.a11y-high-contrast body,
+html.a11y-high-contrast #root,
+html.a11y-high-contrast #root .pov-light-layer,
+html.a11y-high-contrast #root .offer,
+html.a11y-high-contrast #root .industries,
+html.a11y-high-contrast #root .team,
+html.a11y-high-contrast #root .work,
+html.a11y-high-contrast #root .product-stack-card,
+html.a11y-high-contrast #root .founder-section {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.a11y-high-contrast #root .service,
+html.a11y-high-contrast #root .industry-slide-col,
+html.a11y-high-contrast #root .industry-cta-inner,
+html.a11y-high-contrast #root .founder-bio-word,
+html.a11y-high-contrast #root .product-media-inner {
+  opacity: 1 !important;
+  color: #000000 !important;
+}
+
+html.a11y-high-contrast #root .service p,
+html.a11y-high-contrast #root .service__num,
+html.a11y-high-contrast #root .offer-intro p,
+html.a11y-high-contrast #root .pov-desc,
+html.a11y-high-contrast #root .industries-sub,
+html.a11y-high-contrast #root .industry-slide-top p,
+html.a11y-high-contrast #root .industry-clients li,
+html.a11y-high-contrast #root .industry-clients__label,
+html.a11y-high-contrast #root .founder-nameplate__role,
+html.a11y-high-contrast #root .odometer-total,
+html.a11y-high-contrast #root .industries-counter__total {
+  color: #141414 !important;
+}
+
+html.a11y-high-contrast #root .product-stack-card,
+html.a11y-high-contrast #root .product-media-box,
+html.a11y-high-contrast #root .product-explore-link,
+html.a11y-high-contrast #root .service__tags li,
+html.a11y-high-contrast #root .founder-profile-option,
+html.a11y-high-contrast #root .sound-toggle,
+html.a11y-high-contrast #root .a11y-toggle,
+html.a11y-high-contrast #root .hud-chapter-btn,
+html.a11y-high-contrast #root .footer-email-link,
+html.a11y-high-contrast #root .footer-bar-left,
+html.a11y-high-contrast #root .footer-replay-btn {
+  border-color: #2c1818 !important;
+  border-width: 1.5px;
+}
+
+html.a11y-high-contrast #root .product-stack-card,
+html.a11y-high-contrast #root .spn-credential-card {
+  box-shadow: inset 0 2px 0 #780000, 0 12px 32px rgba(20, 20, 20, 0.1) !important;
 }

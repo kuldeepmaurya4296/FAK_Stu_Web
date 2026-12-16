@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
 import { brand } from '../config/brand'
 import { navigation } from '../config/navigation'
 import { ECOSYSTEM_ENTITIES, getEcosystemEntity } from '../data/ecosystem'
+import { AmazonGoldBadge } from '../components/AmazonGoldBadge'
 import './ProductPage.css'
 
 export default function ProductPage({ kind }: { kind?: string }) {
@@ -28,16 +29,30 @@ export default function ProductPage({ kind }: { kind?: string }) {
     return () => context.revert()
   }, [entity.name])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
+
   return (
     <main className="product-page">
       <header className="product-header">
         <a className="wordmark" href="/">{brand.name}</a>
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)}><span>{menuOpen ? 'Close' : 'Menu'}</span></button>
+        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="detail-navigation" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}><span>{menuOpen ? 'Close' : 'Menu'}</span></button>
       </header>
-      <nav className={`menu-panel ${menuOpen ? 'is-open' : ''}`}><div>{navigation.map((item) => <a href={`/${item.href}`} key={item.label} onClick={() => setMenuOpen(false)}><small>{item.number}</small><span>{item.label}</span></a>)}</div></nav>
+      <nav id="detail-navigation" className={`menu-panel ${menuOpen ? 'is-open' : ''}`} aria-hidden={!menuOpen} aria-label="Product navigation"><div>{navigation.map((item) => <a href={`/${item.href}`} key={item.label} onClick={() => setMenuOpen(false)}><small>{item.number}</small><span>{item.label}</span></a>)}</div></nav>
 
       <section className="product-hero">
-        <p className="eyebrow">{entity.category.toUpperCase()} // {entity.availabilityLabel}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+          <p className="eyebrow" style={{ margin: 0 }}>{entity.category.toUpperCase()} // {entity.availabilityLabel}</p>
+          {entity.partnerBadge && (
+            <AmazonGoldBadge size="sm" suffix="SPN" href={entity.amazonSpnUrl} />
+          )}
+        </div>
         <div className="product-hero-copy">
           <h1>{entity.fullName ? `${entity.shortName} — ${entity.fullName}` : entity.name}</h1>
           <p>{entity.tagline}</p>

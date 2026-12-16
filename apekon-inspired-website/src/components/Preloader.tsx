@@ -34,7 +34,9 @@ export default function Preloader() {
 
   useEffect(() => {
     if (window.location.pathname !== '/') return
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.classList.contains('a11y-reduced-motion')
     if (reduceMotion) {
       window.dispatchEvent(new CustomEvent('fakhri:hero-reveal'))
       window.dispatchEvent(new CustomEvent('fakhri:preloader-complete'))

@@ -14,8 +14,12 @@ export interface ProductCardData {
   ctaLabel: string
   href: string
   officialUrl: string | null
+  amazonSpnUrl?: string
+  partnerBadge?: string
   domainLabel: string
   preview: ProductPreviewKind
+  demoImage: string
+  demoAlt: string
 }
 
 export interface IndustryColumn {
@@ -37,8 +41,12 @@ export const SHOWCASE_PRODUCTS: ProductCardData[] = ECOSYSTEM_ENTITIES.map((item
   ctaLabel: `Overview: ${item.shortName}`,
   href: item.routePath,
   officialUrl: item.officialUrl,
+  amazonSpnUrl: item.amazonSpnUrl,
+  partnerBadge: item.partnerBadge,
   domainLabel: item.domainLabel,
   preview: item.previewKind,
+  demoImage: `/images/cards/${item.previewKind}.jpg`,
+  demoAlt: `${item.name} — ${item.category}`,
 }))
 
 export const INDUSTRY_COLUMNS: IndustryColumn[] = [

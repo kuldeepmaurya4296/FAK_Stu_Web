@@ -55,11 +55,6 @@ export const brand = {
     flexsell: 'https://flexsellwholesale.com/',
     amazonSpn: OFFICIAL_FAKHRI_IT_SERVICES.amazonSpnUrl,
     whatsapp: OFFICIAL_FAKHRI_IT_SERVICES.whatsappUrl,
-    instagram: 'https://www.instagram.com/',
-    facebook: 'https://www.facebook.com/',
-    linkedin: 'https://www.linkedin.com/',
-    youtube: 'https://www.youtube.com/',
-    x: 'https://x.com/',
   },
   stats: [
     { value: '2016', label: 'Founded in Bhopal' },

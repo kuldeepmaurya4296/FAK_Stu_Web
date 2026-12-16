@@ -3,11 +3,15 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Accessibility, ArrowDown, ArrowUp, Check, ChevronUp, ExternalLink, Menu, X } from 'lucide-react'
 import { brand } from './config/brand'
 import { navigation } from './config/navigation'
 import { services } from './data/services'
-import { SHOWCASE_PRODUCTS } from './data/showcase'
+import { INDUSTRY_COLUMNS, SHOWCASE_PRODUCTS, type ProductCardData } from './data/showcase'
+import { AmazonGoldBadge } from './components/AmazonGoldBadge'
+import AmazonSpnSection from './components/AmazonSpnSection'
+import CaseStudyDrawer from './components/CaseStudyDrawer'
+import ContactDrawer from './components/ContactDrawer'
 import ProductsShowcase from './components/ProductsShowcase'
 import IndustriesSection from './components/IndustriesSection'
 import FounderSection from './components/FounderSection'
@@ -24,6 +28,33 @@ import {
 import './App.css'
 
 const SharedWebGLCanvas = lazy(() => import('./components/SharedWebGLCanvas'))
+
+const A11Y_STORAGE_KEY = 'fakhri-a11y-prefs'
+
+const CHAPTER_ITEMS = [
+  { label: '00 • THE OPENING', href: '#top' },
+  { label: '01 • POINT OF VIEW', href: '#point-of-view' },
+  { label: '02 • WHAT WE OFFER', href: '#services' },
+  { label: '03 • ECOSYSTEM DIRECTORY', href: '#work' },
+  { label: '04 • STANDING & BRANCHES', href: '#industries' },
+  { label: '04B • AMAZON SPN GOLD', href: '#amazon-spn' },
+  { label: '05 • LEADERSHIP', href: '#team' },
+  { label: '06 • CONTACT', href: '#contact' },
+] as const
+
+function loadA11yPrefs(): { reducedMotion: boolean; highContrast: boolean } {
+  try {
+    const raw = window.localStorage.getItem(A11Y_STORAGE_KEY)
+    if (!raw) return { reducedMotion: false, highContrast: false }
+    const parsed = JSON.parse(raw) as Partial<{ reducedMotion: boolean; highContrast: boolean }>
+    return {
+      reducedMotion: Boolean(parsed.reducedMotion),
+      highContrast: Boolean(parsed.highContrast),
+    }
+  } catch {
+    return { reducedMotion: false, highContrast: false }
+  }
+}
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -124,8 +155,20 @@ function App() {
   const [hudFooterMode, setHudFooterMode] = useState(false)
   const [heroReplayToken, setHeroReplayToken] = useState(0)
   const [replayBurstId, setReplayBurstId] = useState(0)
-  const [hudSectionLabel, setHudSectionLabel] = useState('01 • POINT OF VIEW')
+  const [hudSectionLabel, setHudSectionLabel] = useState('00 • THE OPENING')
+  const [activeProduct, setActiveProduct] = useState<ProductCardData | null>(null)
+  const [contactOpen, setContactOpen] = useState(false)
+  const [contactService, setContactService] = useState<string | null>(null)
+  const [chapterMenuOpen, setChapterMenuOpen] = useState(false)
+  const [a11yOpen, setA11yOpen] = useState(false)
+  const [a11yReducedMotion, setA11yReducedMotion] = useState<boolean>(() => loadA11yPrefs().reducedMotion)
+  const [a11yHighContrast, setA11yHighContrast] = useState<boolean>(() => loadA11yPrefs().highContrast)
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
   const soundOnRef = useRef(false)
+  const chapterWrapRef = useRef<HTMLDivElement>(null)
+  const a11yWrapRef = useRef<HTMLDivElement>(null)
+  const lastFocusRef = useRef<HTMLElement | null>(null)
+  const toastTimerRef = useRef<number | null>(null)
   const lenisRef = useRef<Lenis | null>(null)
   const scrollStateRef = useRef({ phase1: 0, phase2: 0, phase3: 0, sphereScale: 1 })
   const stageRef = useRef<HTMLElement>(null)
@@ -136,6 +179,7 @@ function App() {
   const povCopyRef = useRef<HTMLDivElement>(null)
   const shockwaveRef = useRef<Phase3ShockwaveHandle>(null)
   const pinEndRef = useRef(0)
+  const povHoldRef = useRef(0)
   const industriesPinEndRef = useRef(0)
   const founderPinEndRef = useRef(0)
   const footerPinEndRef = useRef(0)
@@ -169,7 +213,7 @@ function App() {
   const activeIndustryRef = useRef(0)
   const industryCtaRef = useRef(false)
   const founderEnteredRef = useRef(false)
-  const hudLabelRef = useRef('01 • POINT OF VIEW')
+  const hudLabelRef = useRef('00 • THE OPENING')
   const audioRef = useRef<{
     context: AudioContext
     master: GainNode
@@ -192,7 +236,71 @@ function App() {
   const tourTimelineRef = useRef<gsap.core.Timeline | null>(null)
   const tourTimerRef = useRef<number | null>(null)
   const tourProgressRef = useRef<HTMLSpanElement>(null)
-  const reducedMotion = useReducedMotion()
+  const systemReducedMotion = useReducedMotion()
+  const reducedMotion = Boolean(systemReducedMotion || a11yReducedMotion)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('a11y-reduced-motion', a11yReducedMotion)
+    document.documentElement.classList.toggle('a11y-high-contrast', a11yHighContrast)
+    try {
+      window.localStorage.setItem(
+        A11Y_STORAGE_KEY,
+        JSON.stringify({ reducedMotion: a11yReducedMotion, highContrast: a11yHighContrast }),
+      )
+    } catch {
+      // ignore storage failure
+    }
+  }, [a11yHighContrast, a11yReducedMotion])
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message)
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null)
+      toastTimerRef.current = null
+    }, 2400)
+  }, [])
+
+  const copyDirectEmail = useCallback(() => {
+    const email = brand.email
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(email).then(
+        () => showToast(`${email} copied to clipboard`),
+        () => showToast(`Direct email: ${email}`),
+      )
+    } else {
+      showToast(`Direct email: ${email}`)
+    }
+  }, [showToast])
+
+  const openCaseStudyDrawer = useCallback((product: ProductCardData, triggerEl: HTMLElement | null) => {
+    lastFocusRef.current = triggerEl
+    setContactOpen(false)
+    setActiveProduct(product)
+  }, [])
+
+  const closeCaseStudyDrawer = useCallback(() => {
+    setActiveProduct(null)
+    window.requestAnimationFrame(() => {
+      lastFocusRef.current?.focus()
+    })
+  }, [])
+
+  const openContactDrawer = useCallback((serviceLabel?: string | null, triggerEl?: HTMLElement | null) => {
+    if (triggerEl) lastFocusRef.current = triggerEl
+    setActiveProduct(null)
+    setContactService(serviceLabel ?? null)
+    setContactOpen(true)
+  }, [])
+
+  const closeContactDrawer = useCallback(() => {
+    setContactOpen(false)
+    window.requestAnimationFrame(() => {
+      lastFocusRef.current?.focus()
+    })
+  }, [])
 
   const stopTour = useCallback(() => {
     tourTimelineRef.current?.kill()
@@ -219,13 +327,19 @@ function App() {
 
     if (reducedMotion) {
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-      const yPovFallback = pinEndRef.current > 0 ? Math.min(maxScroll, pinEndRef.current) : queryTop('#point-of-view', maxScroll)
+      const yPovFallback =
+        povHoldRef.current > 0
+          ? Math.min(maxScroll, povHoldRef.current)
+          : pinEndRef.current > 0
+            ? Math.min(maxScroll, pinEndRef.current)
+            : queryTop('#point-of-view', maxScroll)
       const stops: Array<{ label: string; y: number }> = [
         { label: '00 / THE OPENING', y: 0 },
         { label: '01 / POINT OF VIEW', y: yPovFallback },
         { label: '02 / WHAT WE OFFER', y: queryTop('#services', maxScroll) },
         { label: '03 / ECOSYSTEM DIRECTORY', y: queryTop('#work', maxScroll) },
         { label: '04 / STANDING & BRANCHES', y: queryTop('#industries', maxScroll) },
+        { label: '04B / AMAZON SPN GOLD', y: queryTop('#amazon-spn', maxScroll) },
         { label: '05 / LEADERSHIP', y: queryTop('#team', maxScroll) },
         { label: '06 / CONTACT', y: maxScroll },
       ]
@@ -252,9 +366,14 @@ function App() {
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
     const servicesEl = document.querySelector<HTMLElement>('#services')
     const workEl = document.querySelector<HTMLElement>('#work')
-    const yPov = pinEndRef.current > 0 ? Math.min(maxScroll, pinEndRef.current) : Math.min(maxScroll, 2400)
-    const yPhase1 = yPov * 0.34
-    const yPhase2 = yPov * 0.65
+    const yPov =
+      povHoldRef.current > 0
+        ? Math.min(maxScroll, povHoldRef.current)
+        : pinEndRef.current > 0
+          ? Math.min(maxScroll, pinEndRef.current)
+          : Math.min(maxScroll, 2500)
+    const yPhase1 = yPov * 0.30
+    const yPhase2 = yPov * 0.58
     const yServicesTop = queryTop('#services', maxScroll)
     const yServicesEnd = Math.min(
       maxScroll,
@@ -270,6 +389,7 @@ function App() {
       industriesPinEndRef.current > yIndustriesTop
         ? Math.min(maxScroll, industriesPinEndRef.current)
         : Math.min(maxScroll, yIndustriesTop + 2600)
+    const ySpn = queryTop('#amazon-spn', maxScroll)
     const yTeam = queryTop('#team', maxScroll)
     const yTeamEnd =
       founderPinEndRef.current > yTeam
@@ -331,6 +451,9 @@ function App() {
       .to(scrollProxy, { y: yIndustriesTop, duration: 1.5, ease: 'power2.inOut' })
       .to(scrollProxy, { y: yIndustriesEnd, duration: 5.2, ease: 'none' })
       .to({}, { duration: 1.05 })
+      .call(() => setTourStage('04B / AMAZON SPN GOLD'))
+      .to(scrollProxy, { y: ySpn, duration: 1.45, ease: 'power2.inOut' })
+      .to({}, { duration: 1.35 })
       .call(() => setTourStage('05 / LEADERSHIP'))
       .to(scrollProxy, { y: yTeam, duration: 1.65, ease: 'power2.inOut' })
       .to(scrollProxy, { y: yTeamEnd, duration: 2.6, ease: 'none' })
@@ -523,11 +646,12 @@ function App() {
     ScrollTrigger.addEventListener('refreshInit', updateViewportMetrics)
 
     const context = gsap.context(() => {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const reduceMotion = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reduceMotion) {
-        gsap.set('.header, .hud-navigation a, .orb-wrap, .hero-line, .hero-badge, .take-tour, .hero-status, .hud-section-label, .reveal', {
-          clearProps: 'all', opacity: 1, y: 0, yPercent: 0, scale: 1, rotation: 0, rotationX: 0,
+        gsap.set('.header, .hud-navigation a, .orb-wrap, .hero-line, .hero-badge, .hero-spn-link, .take-tour, .hero-status, .hud-section-label, .reveal, .service, .industry-slide-col, .industry-cta-inner, .industries-track, .founder-portrait-frame, .founder-nameplate__first, .founder-nameplate__last, .founder-hero-stage', {
+          clearProps: 'all', opacity: 1, x: 0, y: 0, yPercent: 0, scale: 1, rotation: 0, rotationX: 0,
         })
+        gsap.set('.founder-bio-word', { clearProps: 'all', color: '#141414', opacity: 1 })
         if (povLayerRef.current) {
           povLayerRef.current.style.setProperty('--pov-radius', '140%')
           povLayerRef.current.classList.add('is-wiping', 'is-full')
@@ -539,13 +663,18 @@ function App() {
         setHeroRevealed(true)
         setImplosionActive(true)
         setPovActive(true)
+        setWorkActive(true)
+        setIndustryCtaRevealed(true)
+        setFounderEntered(true)
+        setFooterActive(true)
+        setSettledCards(SHOWCASE_PRODUCTS.map(() => true))
         return
       }
       gsap.set('.header', { y: -24, opacity: 0, force3D: true })
       gsap.set('.hud-navigation a', { y: -8, opacity: 0, force3D: true })
       gsap.set('.hero-line', { yPercent: 112, opacity: 0, force3D: true })
       gsap.set('.orb-wrap', { clearProps: 'transform,opacity', opacity: 1, scale: 1, rotate: 0 })
-      gsap.set('.hero-badge', { scale: 0.75, opacity: 0, force3D: true })
+      gsap.set('.hero-badge, .hero-spn-link', { scale: 0.75, opacity: 0, force3D: true })
       gsap.set('.take-tour', { y: 18, opacity: 0, force3D: true })
       gsap.set('.hero-status', { y: 18, opacity: 0, force3D: true })
       gsap.set('.hud-section-label', { y: 18, opacity: 0, force3D: true })
@@ -598,7 +727,7 @@ function App() {
         gsap.timeline({ defaults: { ease: 'power3.out', force3D: true } })
           .to('.hud-navigation a', { y: 0, opacity: 1, duration: 0.42, stagger: 0.05, ease: 'power2.out' }, 0.22)
           .to('.hero-line', { yPercent: 0, opacity: 1, rotationX: 0, duration: 0.62, stagger: 0.075, ease: 'power4.out' }, 0.28)
-          .to('.hero-badge', { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.6)' }, 0.72)
+          .to('.hero-badge, .hero-spn-link', { scale: 1, opacity: 1, duration: 0.4, stagger: 0.06, ease: 'back.out(1.6)' }, 0.72)
           .to('.take-tour', { y: 0, opacity: 1, duration: 0.52, ease: 'power2.out' }, 0.64)
           .to('.hero-status, .hud-section-label', { y: 0, opacity: 1, duration: 0.52 }, 0.68)
 
@@ -617,9 +746,9 @@ function App() {
       // Pinned 3-phase ScrollTrigger sequence (scrub: 1): Dark Hero -> Sphere Expansion -> Isometric Triangle Wipe -> #F4F4F4 01 POINT OF VIEW
       if (stageRef.current) {
         const applyPinnedProgress = (p: number) => {
-          const p1 = gsap.utils.clamp(0, 1, p / 0.35)
-          const p2 = gsap.utils.clamp(0, 1, (p - 0.35) / 0.3)
-          const p3 = gsap.utils.clamp(0, 1, (p - 0.65) / 0.35)
+          const p1 = gsap.utils.clamp(0, 1, p / 0.27)
+          const p2 = gsap.utils.clamp(0, 1, (p - 0.27) / 0.23)
+          const p3 = gsap.utils.clamp(0, 1, (p - 0.5) / 0.24)
 
           const s1 = p1 * p1 * (3 - 2 * p1)
           const s2 = Math.pow(p2, 1.8)
@@ -686,20 +815,21 @@ function App() {
           syncBackdropState()
 
           if (!teamEnteredRef.current) {
-            syncHudSection(p3 >= 0.42, '01 • POINT OF VIEW')
+            syncHudSection(p3 >= 0.42, p3 >= 0.42 ? '01 • POINT OF VIEW' : '00 • THE OPENING')
           }
         }
 
         ScrollTrigger.create({
           trigger: stageRef.current,
           start: 'top top',
-          end: '+=2400',
+          end: '+=3100',
           pin: true,
-          scrub: 1,
+          scrub: 0.15,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
             pinEndRef.current = self.end
+            povHoldRef.current = self.start + (self.end - self.start) * 0.84
             const nextHeroIn = self.progress < 0.998 || self.isActive
             if (heroInViewRef.current !== nextHeroIn) {
               heroInViewRef.current = nextHeroIn
@@ -721,6 +851,7 @@ function App() {
           },
           onUpdate: (self) => {
             pinEndRef.current = self.end
+            povHoldRef.current = self.start + (self.end - self.start) * 0.84
             const nextHeroIn = self.progress < 0.998 || self.isActive
             if (heroInViewRef.current !== nextHeroIn) {
               heroInViewRef.current = nextHeroIn
@@ -793,8 +924,8 @@ function App() {
       if (workSection) {
         ScrollTrigger.create({
           trigger: workSection,
-          start: 'top 95%',
-          end: 'bottom 5%',
+          start: 'top 115%',
+          end: 'bottom -15%',
           onToggle: (self) => {
             if (workActiveRef.current !== self.isActive) {
               workActiveRef.current = self.isActive
@@ -829,12 +960,10 @@ function App() {
       slots.forEach((slot, idx) => {
         ScrollTrigger.create({
           trigger: slot,
-          start: 'top 68%',
+          start: 'top 80%',
+          once: true,
           onEnter: () => {
             setSettledCards((prev) => (prev[idx] ? prev : prev.map((v, i) => (i === idx ? true : v))))
-          },
-          onLeaveBack: () => {
-            setSettledCards((prev) => (!prev[idx] ? prev : prev.map((v, i) => (i === idx ? false : v))))
           },
         })
 
@@ -853,7 +982,7 @@ function App() {
                 trigger: nextSlot,
                 start: 'top 90%',
                 end: 'top 24%',
-                scrub: 1,
+                scrub: 0.15,
               },
             },
           )
@@ -868,7 +997,7 @@ function App() {
                 trigger: nextSlot,
                 start: 'top 90%',
                 end: 'top 24%',
-                scrub: 1,
+                scrub: 0.15,
               },
             },
           )
@@ -878,45 +1007,102 @@ function App() {
       const industriesEl = document.querySelector<HTMLElement>('#industries')
       const industriesViewport = industriesEl?.querySelector<HTMLElement>('.industries-viewport')
       const industriesTrack = industriesEl?.querySelector<HTMLElement>('.industries-track')
+      const mm = gsap.matchMedia()
       if (industriesEl && industriesViewport && industriesTrack) {
-        gsap.fromTo(
-          industriesTrack,
-          { x: 0 },
-          {
-            x: () => -Math.max(0, industriesTrack.scrollWidth - industriesViewport.clientWidth),
-            ease: 'none',
-            force3D: true,
-            scrollTrigger: {
-              trigger: industriesEl,
-              start: 'top top',
-              end: () => `+=${Math.max(2200, Math.round(industriesTrack.scrollWidth * 1.15))}`,
-              pin: true,
-              scrub: 1,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onRefresh: (self) => {
-                industriesPinEndRef.current = self.end
-              },
-              onUpdate: (self) => {
-                industriesPinEndRef.current = self.end
-                const p = self.progress
-                industriesEl.style.setProperty('--ind-progress', Math.max(1 / 7, p).toFixed(4))
+        const stepCount = INDUSTRY_COLUMNS.length
+        mm.add('(min-width: 901px)', () => {
+          gsap.fromTo(
+            industriesTrack,
+            { x: 0 },
+            {
+              x: () => -Math.max(0, industriesTrack.scrollWidth - industriesViewport.clientWidth),
+              ease: 'none',
+              force3D: true,
+              scrollTrigger: {
+                trigger: industriesEl,
+                start: 'top top',
+                end: () =>
+                  `+=${Math.max(1400, Math.round((industriesTrack.scrollWidth - industriesViewport.clientWidth) * 1.05))}`,
+                pin: true,
+                scrub: 0.15,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onRefresh: (self) => {
+                  industriesPinEndRef.current = self.end
+                },
+                onUpdate: (self) => {
+                  industriesPinEndRef.current = self.end
+                  const p = self.progress
+                  const barFill = 1 / stepCount + p * (1 - 1 / stepCount)
+                  industriesEl.style.setProperty('--ind-progress', barFill.toFixed(4))
 
-                const nextIdx = Math.min(6, Math.max(0, Math.round(p * 6)))
-                if (activeIndustryRef.current !== nextIdx) {
-                  activeIndustryRef.current = nextIdx
-                  setActiveIndustryIdx(nextIdx)
-                }
+                  const nextIdx = Math.min(stepCount - 1, Math.max(0, Math.round(p * (stepCount - 1))))
+                  if (activeIndustryRef.current !== nextIdx) {
+                    activeIndustryRef.current = nextIdx
+                    setActiveIndustryIdx(nextIdx)
+                  }
 
-                const nextCta = p >= 0.84
-                if (industryCtaRef.current !== nextCta) {
-                  industryCtaRef.current = nextCta
-                  setIndustryCtaRevealed(nextCta)
-                }
+                  const nextCta = p >= 0.84
+                  if (industryCtaRef.current !== nextCta) {
+                    industryCtaRef.current = nextCta
+                    setIndustryCtaRevealed(nextCta)
+                  }
+                },
               },
             },
-          },
-        )
+          )
+        })
+
+        mm.add('(max-width: 900px)', () => {
+          industriesPinEndRef.current = 0
+          gsap.set(industriesTrack, { clearProps: 'transform' })
+          gsap.utils.toArray<HTMLElement>('.industry-slide-col', industriesEl).forEach((slide, idx) => {
+            ScrollTrigger.create({
+              trigger: slide,
+              start: 'top 62%',
+              end: 'bottom 38%',
+              onEnter: () => {
+                if (activeIndustryRef.current !== idx) {
+                  activeIndustryRef.current = idx
+                  setActiveIndustryIdx(idx)
+                }
+                industriesEl.style.setProperty('--ind-progress', ((idx + 1) / stepCount).toFixed(4))
+              },
+              onEnterBack: () => {
+                if (activeIndustryRef.current !== idx) {
+                  activeIndustryRef.current = idx
+                  setActiveIndustryIdx(idx)
+                }
+                industriesEl.style.setProperty('--ind-progress', ((idx + 1) / stepCount).toFixed(4))
+              },
+            })
+          })
+          const ctaPanel = industriesEl.querySelector<HTMLElement>('.industry-cta-panel')
+          if (ctaPanel) {
+            ScrollTrigger.create({
+              trigger: ctaPanel,
+              start: 'top 82%',
+              onEnter: () => {
+                if (!industryCtaRef.current) {
+                  industryCtaRef.current = true
+                  setIndustryCtaRevealed(true)
+                }
+              },
+            })
+          }
+        })
+      }
+
+      const spnSection = document.querySelector<HTMLElement>('#amazon-spn')
+      if (spnSection) {
+        ScrollTrigger.create({
+          trigger: spnSection,
+          start: 'top 38%',
+          end: 'bottom 55%',
+          onEnter: () => syncHudSection(true, '04B • AMAZON SPN GOLD'),
+          onEnterBack: () => syncHudSection(true, '04B • AMAZON SPN GOLD'),
+          onLeaveBack: () => syncHudSection(true, '04 • STANDING & BRANCHES'),
+        })
       }
 
       const founderSection = document.querySelector<HTMLElement>('#team')
@@ -929,6 +1115,9 @@ function App() {
           onToggle: (self) => {
             teamEnteredRef.current = self.isActive
           },
+          onEnter: () => syncHudSection(true, '05 • LEADERSHIP'),
+          onEnterBack: () => syncHudSection(true, '05 • LEADERSHIP'),
+          onLeaveBack: () => syncHudSection(true, '04B • AMAZON SPN GOLD'),
         })
 
         // Quick 0.8s isometric triangle-shard assembly wipe on entering viewport
@@ -946,7 +1135,7 @@ function App() {
 
         // Entry (0-25%): Slide Founder first and last name cleanly in over portrait while stage enters view
         gsap.fromTo(
-          '.founder-name-line--first',
+          '.founder-nameplate__first',
           { x: '6vw', y: 40, opacity: 0 },
           {
             x: '0vw',
@@ -958,13 +1147,13 @@ function App() {
               trigger: founderStage,
               start: 'top 86%',
               end: 'top 8%',
-              scrub: 1,
+              scrub: 0.15,
             },
           },
         )
 
         gsap.fromTo(
-          '.founder-name-line--last',
+          '.founder-nameplate__last',
           { x: '10vw', y: 40, opacity: 0 },
           {
             x: '0vw',
@@ -976,7 +1165,7 @@ function App() {
               trigger: founderStage,
               start: 'top 86%',
               end: 'top 8%',
-              scrub: 1,
+              scrub: 0.15,
             },
           },
         )
@@ -988,7 +1177,7 @@ function App() {
             start: 'top top',
             end: '+=1150',
             pin: true,
-            scrub: 1,
+            scrub: 0.15,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onRefresh: (self) => {
@@ -1010,13 +1199,13 @@ function App() {
             0.24,
           )
           .fromTo(
-            '.founder-name-line--first',
+            '.founder-nameplate__first',
             { x: '0vw' },
             { x: '-2vw', ease: 'none', duration: 0.76, immediateRender: false, force3D: true },
             0.24,
           )
           .fromTo(
-            '.founder-name-line--last',
+            '.founder-nameplate__last',
             { x: '0vw' },
             { x: '2vw', ease: 'none', duration: 0.76, immediateRender: false, force3D: true },
             0.24,
@@ -1035,24 +1224,23 @@ function App() {
               trigger: '.founder-bio-row',
               start: 'top 92%',
               end: 'top 52%',
-              scrub: 1,
+              scrub: 0.15,
             },
           },
         )
 
         gsap.fromTo(
           '.founder-bio-word',
-          { opacity: 0.25 },
+          { color: '#63636c' },
           {
-            opacity: 1,
+            color: '#141414',
             stagger: 0.04,
             ease: 'none',
-            force3D: true,
             scrollTrigger: {
               trigger: '.founder-bio-row',
-              start: 'top 84%',
-              end: 'top 28%',
-              scrub: 1,
+              start: 'top 86%',
+              end: 'top 46%',
+              scrub: 0.15,
             },
           },
         )
@@ -1086,7 +1274,7 @@ function App() {
           trigger: footerSection,
           start: 'top 92%',
           end: 'top top',
-          scrub: 1,
+          scrub: 0.15,
           onUpdate: (self) => {
             if (window.scrollY < (footerSection.offsetTop || 0)) {
               applyFooterProgress(self.progress * 0.25)
@@ -1100,7 +1288,7 @@ function App() {
           start: 'top top',
           end: '+=1300',
           pin: true,
-          scrub: 1,
+          scrub: 0.15,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
@@ -1166,7 +1354,7 @@ function App() {
           trigger: loopEl,
           start: 'top bottom',
           end: 'bottom bottom',
-          scrub: 1,
+          scrub: 0.15,
           invalidateOnRefresh: true,
           onToggle: (self) => {
             if (loopActiveRef.current !== self.isActive) {
@@ -1248,14 +1436,14 @@ function App() {
                 setLoopActive(false)
                 footerActiveRef.current = false
                 setFooterActive(false)
-                syncHudSection(false, '01 • POINT OF VIEW')
+                syncHudSection(false, '00 • THE OPENING')
 
                 if (lenisRef.current) {
                   lenisRef.current.scrollTo(0, { immediate: true, force: true })
                 } else {
                   window.scrollTo({ top: 0, behavior: 'instant' })
                 }
-                ScrollTrigger.refresh()
+                ScrollTrigger.update()
 
                 if (wrapUnlockTimerRef.current !== null) {
                   window.clearTimeout(wrapUnlockTimerRef.current)
@@ -1285,15 +1473,22 @@ function App() {
       implosionDelayRef.current?.kill()
       if (revealListener) window.removeEventListener('fakhri:hero-reveal', revealListener)
     }
-  }, [])
+  }, [reducedMotion])
 
   useEffect(() => {
     if (reducedMotion) return
     const lenis = new Lenis({
-      lerp: 0.055,
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
+      wheelMultiplier: 0.95,
       touchMultiplier: 1.08,
+      virtualScroll: (data) => {
+        if (data.event instanceof WheelEvent) {
+          data.deltaX = Math.max(-120, Math.min(120, data.deltaX))
+          data.deltaY = Math.max(-120, Math.min(120, data.deltaY))
+        }
+        return true
+      },
     })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
@@ -1313,42 +1508,83 @@ function App() {
   }, [reducedMotion])
 
   useEffect(() => {
-    if (!menuOpen) {
+    const anyModalOpen = menuOpen || Boolean(activeProduct) || contactOpen
+    if (!anyModalOpen) {
       lenisRef.current?.start()
       return
     }
     lenisRef.current?.stop()
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+    const closeMenuOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && menuOpen) setMenuOpen(false)
     }
-    window.addEventListener('keydown', closeOnEscape)
+    window.addEventListener('keydown', closeMenuOnEscape)
     return () => {
       document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', closeOnEscape)
+      window.removeEventListener('keydown', closeMenuOnEscape)
       lenisRef.current?.start()
     }
-  }, [menuOpen])
+  }, [activeProduct, contactOpen, menuOpen])
+
+  useEffect(() => {
+    if (!chapterMenuOpen && !a11yOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return
+      if (chapterMenuOpen && chapterWrapRef.current && !chapterWrapRef.current.contains(event.target)) {
+        setChapterMenuOpen(false)
+      }
+      if (a11yOpen && a11yWrapRef.current && !a11yWrapRef.current.contains(event.target)) {
+        setA11yOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setChapterMenuOpen(false)
+        setA11yOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [a11yOpen, chapterMenuOpen])
 
   useEffect(() => {
     return () => {
       if (replayTimerRef.current !== null) {
         window.clearTimeout(replayTimerRef.current)
       }
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current)
+      }
     }
   }, [])
 
   const scrollToSection = useCallback((href: string) => {
     setMenuOpen(false)
+    setChapterMenuOpen(false)
     lenisRef.current?.start()
-    if (href === '#point-of-view' && pinEndRef.current > 0) {
+    if (href === '#top') {
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(pinEndRef.current, { duration: 1.25 })
+        lenisRef.current.scrollTo(0, { duration: 1.25 })
       } else {
-        window.scrollTo({ top: pinEndRef.current, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
       }
       return
+    }
+    if (href === '#point-of-view') {
+      const povY = povHoldRef.current > 0 ? povHoldRef.current : pinEndRef.current
+      if (povY > 0) {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(povY, { duration: 1.25 })
+        } else {
+          window.scrollTo({ top: povY, behavior: 'smooth' })
+        }
+        return
+      }
     }
     if (href === '#contact' && footerPinEndRef.current > 0) {
       if (lenisRef.current) {
@@ -1368,6 +1604,42 @@ function App() {
     }
   }, [])
 
+  const currentChapterIdx = Math.max(
+    0,
+    CHAPTER_ITEMS.findIndex((item) => item.label === hudSectionLabel),
+  )
+
+  const stepChapter = useCallback(
+    (delta: -1 | 1) => {
+      const activeIdx = Math.max(
+        0,
+        CHAPTER_ITEMS.findIndex((item) => item.label === hudLabelRef.current),
+      )
+      const nextIdx = Math.min(CHAPTER_ITEMS.length - 1, Math.max(0, activeIdx + delta))
+      const targetChapter = CHAPTER_ITEMS[nextIdx]
+      if (targetChapter) {
+        scrollToSection(targetChapter.href)
+      }
+    },
+    [scrollToSection],
+  )
+
+  useEffect(() => {
+    const onChapterKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return
+      if (event.code === 'KeyJ') {
+        event.preventDefault()
+        stepChapter(1)
+      } else if (event.code === 'KeyK') {
+        event.preventDefault()
+        stepChapter(-1)
+      }
+    }
+    window.addEventListener('keydown', onChapterKey)
+    return () => window.removeEventListener('keydown', onChapterKey)
+  }, [stepChapter])
+
   const handleReplayTour = useCallback(() => {
     stopTour()
     if (replayTimerRef.current !== null) {
@@ -1385,9 +1657,9 @@ function App() {
       hudLightRef.current = false
       setHudLight(false)
     }
-    if (hudLabelRef.current !== '01 • POINT OF VIEW') {
-      hudLabelRef.current = '01 • POINT OF VIEW'
-      setHudSectionLabel('01 • POINT OF VIEW')
+    if (hudLabelRef.current !== '00 • THE OPENING') {
+      hudLabelRef.current = '00 • THE OPENING'
+      setHudSectionLabel('00 • THE OPENING')
     }
 
     if (lenisRef.current) {
@@ -1405,10 +1677,10 @@ function App() {
   const scrollToServiceRow = useCallback((index: number) => {
     const row = document.querySelector<HTMLElement>(`.service[data-service-index="${index}"]`)
     if (!row) return
-    const targetY = Math.max(0, row.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.36)
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { duration: 1.05 })
+      lenisRef.current.scrollTo(row, { offset: -window.innerHeight * 0.36, duration: 1.05 })
     } else {
+      const targetY = Math.max(0, row.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.36)
       window.scrollTo({ top: targetY, behavior: 'smooth' })
     }
   }, [])
@@ -1445,29 +1717,146 @@ function App() {
       </nav>
 
       <div
+        ref={chapterWrapRef}
         className={`hud-section-label ${hudLight ? 'is-light-hud' : ''} ${hudFooterMode ? 'is-footer-hidden' : ''}`}
-        aria-live="polite"
       >
-        {hudSectionLabel}
+        <div className="hud-chapter-dock">
+          <button
+            type="button"
+            className="hud-step-btn"
+            data-cursor="magnetic"
+            aria-label="Previous section page (K)"
+            title="Previous section (K)"
+            disabled={currentChapterIdx <= 0}
+            onClick={() => stepChapter(-1)}
+          >
+            <ArrowUp size={13} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className="hud-chapter-btn"
+            data-cursor="magnetic"
+            aria-haspopup="menu"
+            aria-expanded={chapterMenuOpen}
+            aria-controls="hud-chapter-menu"
+            aria-label={`Current section: ${hudSectionLabel}. Click to switch chapter`}
+            onClick={() => setChapterMenuOpen((prev) => !prev)}
+          >
+            <span>{hudSectionLabel}</span>
+            <ChevronUp
+              size={12}
+              style={{
+                transform: chapterMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.2s ease',
+              }}
+              aria-hidden="true"
+            />
+          </button>
+
+          <button
+            type="button"
+            className="hud-step-btn"
+            data-cursor="magnetic"
+            aria-label="Next section page (J)"
+            title="Next section (J)"
+            disabled={currentChapterIdx >= CHAPTER_ITEMS.length - 1}
+            onClick={() => stepChapter(1)}
+          >
+            <ArrowDown size={13} aria-hidden="true" />
+          </button>
+        </div>
+
+        {chapterMenuOpen && (
+          <div id="hud-chapter-menu" className="hud-chapter-menu" role="menu" aria-label="Jump to section">
+            {CHAPTER_ITEMS.map((chapter) => {
+              const isCurrent = hudSectionLabel === chapter.label
+              return (
+                <button
+                  key={chapter.href}
+                  type="button"
+                  role="menuitem"
+                  className={`hud-chapter-item ${isCurrent ? 'is-current' : ''}`}
+                  data-cursor="magnetic"
+                  onClick={() => scrollToSection(chapter.href)}
+                >
+                  <span>{chapter.label}</span>
+                  {isCurrent && <Check size={12} aria-hidden="true" />}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
-      <div className={`hero-status ${hudLight ? 'is-light-hud' : ''} ${hudFooterMode ? 'is-footer-offset' : ''}`}>
+      <div
+        ref={a11yWrapRef}
+        className={`hero-status ${hudLight ? 'is-light-hud' : ''} ${hudFooterMode ? 'is-footer-offset' : ''}`}
+      >
         <span>{brand.location.toUpperCase()}</span>
-        <button
-          type="button"
-          data-cursor="magnetic"
-          data-cursor-shape="circle"
-          data-cursor-label={soundOn ? 'PAUSE MUSIC' : 'PLAY MUSIC'}
-          className={soundOn ? 'sound-toggle is-on' : 'sound-toggle'}
-          onClick={toggleSound}
-          aria-label={soundOn ? 'Mute ambient audio' : 'Play ambient audio'}
-          aria-pressed={soundOn}
-        >
-          <i /><i /><i /><i />
-        </button>
+        <div className="hero-status-controls">
+          {a11yOpen && (
+            <div className="a11y-popover" role="dialog" aria-label="Accessibility display options">
+              <p className="a11y-popover__title">Accessibility Controls</p>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={a11yReducedMotion}
+                className="a11y-switch-row"
+                onClick={() => setA11yReducedMotion((prev) => !prev)}
+              >
+                <span>Reduced Motion</span>
+                <span className="a11y-switch-pill">{a11yReducedMotion ? 'On' : 'Off'}</span>
+              </button>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={a11yHighContrast}
+                className="a11y-switch-row"
+                onClick={() => setA11yHighContrast((prev) => !prev)}
+              >
+                <span>High Contrast</span>
+                <span className="a11y-switch-pill">{a11yHighContrast ? 'On' : 'Off'}</span>
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            data-cursor="magnetic"
+            data-cursor-shape="circle"
+            data-cursor-label="ACCESSIBILITY"
+            className={`a11y-toggle ${a11yOpen || a11yReducedMotion || a11yHighContrast ? 'is-active' : ''}`}
+            aria-expanded={a11yOpen}
+            aria-label="Accessibility options: Reduced Motion and High Contrast"
+            onClick={() => setA11yOpen((prev) => !prev)}
+          >
+            <Accessibility size={15} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            data-cursor="magnetic"
+            data-cursor-shape="circle"
+            data-cursor-label={soundOn ? 'PAUSE MUSIC (M)' : 'PLAY MUSIC (M)'}
+            className={soundOn ? 'sound-toggle is-on' : 'sound-toggle'}
+            onClick={toggleSound}
+            title={soundOn ? 'Pause ambient audio (M)' : 'Play ambient audio (M)'}
+            aria-label={soundOn ? 'Mute ambient audio' : 'Play ambient audio'}
+            aria-pressed={soundOn}
+          >
+            <i /><i /><i /><i />
+          </button>
+        </div>
       </div>
 
-      <SphereCursor sphereScreenRef={sphereScreenRef} heroReady={heroRevealed} soundOn={soundOn} lightSurface={hudLight} />
+      <SphereCursor
+        sphereScreenRef={sphereScreenRef}
+        heroReady={heroRevealed}
+        soundOn={soundOn}
+        lightSurface={hudLight}
+        reducedMotion={reducedMotion}
+      />
 
       <nav id="main-navigation" className={`menu-panel ${menuOpen ? 'is-open' : ''}`} aria-hidden={!menuOpen} aria-label="Main navigation">
         <div>{navigation.map((item) => (
@@ -1524,11 +1913,24 @@ function App() {
               <span className="hero-line-mask"><span className="hero-line">marketing and</span></span>
               <span className="hero-line-mask"><span className="hero-line">software systems.</span></span>
             </h1>
-            <span className="hero-badge" aria-hidden="true">
-              <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
-                <path d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
-              </svg>
-            </span>
+            <div className="hero-badge-row">
+              <span className="hero-badge" aria-hidden="true">
+                <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+                  <path d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
+                </svg>
+              </span>
+              <span className="hero-spn-link">
+                <AmazonGoldBadge
+                  size="sm"
+                  suffix="SPN"
+                  href="#amazon-spn"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    scrollToSection('#amazon-spn')
+                  }}
+                />
+              </span>
+            </div>
           </div>
 
           <div className="hero-statement" ref={heroStatementRef} aria-live="polite">
@@ -1559,9 +1961,28 @@ function App() {
           <div className="pov-inner">
             <div className="pov-copy" ref={povCopyRef}>
               <h2>Every business vertical built to stand on its own.</h2>
-              <p className="pov-desc">
-                {brand.description} Founded in Koh-E-Fiza, Bhopal in {brand.established}, connecting Fakhri IT Services ({brand.badge}), FETA, DMAX, FlexSell Wholesale, Jamaat Cloud, Fakhri HRMS, and Workspace.
-              </p>
+              <div className="pov-desc-col">
+                <div className="pov-credential-row">
+                  <AmazonGoldBadge
+                    size="md"
+                    suffix="Est. 2016"
+                    href={brand.amazonSpnUrl}
+                  />
+                  <a
+                    href={brand.amazonSpnUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pov-spn-verify"
+                    data-cursor="magnetic"
+                  >
+                    <span>Verify SPN</span>
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="pov-desc">
+                  {brand.description} Founded in Koh-E-Fiza, Bhopal in {brand.established}, connecting Fakhri IT Services ({brand.badge}), FETA, DMAX, FlexSell Wholesale, Jamaat Cloud, Fakhri HRMS, and Workspace.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -1626,6 +2047,15 @@ function App() {
                 >
                   <span className="service__num">{service.number}</span>
                   <div>
+                    {idx === 0 && (
+                      <div className="service-spn-wrap">
+                        <AmazonGoldBadge
+                          size="sm"
+                          suffix="SPN"
+                          href={brand.amazonSpnUrl}
+                        />
+                      </div>
+                    )}
                     <h3>{service.title}</h3>
                     <p>{service.text}</p>
                   </div>
@@ -1651,6 +2081,7 @@ function App() {
           settledCards={settledCards}
           inView={workActive}
           reduceMotion={Boolean(reducedMotion)}
+          onExploreProduct={openCaseStudyDrawer}
         />
       </section>
 
@@ -1658,15 +2089,27 @@ function App() {
         <IndustriesSection
           activeIdx={activeIndustryIdx}
           ctaRevealed={industryCtaRevealed}
-          onContactClick={() => scrollToSection('#contact')}
+          onContactClick={(el) => openContactDrawer(null, el)}
           reduceMotion={Boolean(reducedMotion)}
         />
       </div>
+
+      <AmazonSpnSection
+        reduceMotion={Boolean(reducedMotion)}
+        onExploreFakhriIt={(el) => {
+          const fakhriItProduct = SHOWCASE_PRODUCTS[0]
+          if (fakhriItProduct) {
+            openCaseStudyDrawer(fakhriItProduct, el ?? null)
+          }
+        }}
+        onInquire={(el) => openContactDrawer('Amazon & Flipkart Ops', el)}
+      />
 
       <FounderSection
         entered={founderEntered}
         reduceMotion={Boolean(reducedMotion)}
         onNavigate={scrollToSection}
+        onOpenContact={(el) => openContactDrawer(null, el)}
       />
 
       <div className="pin-host">
@@ -1677,6 +2120,7 @@ function App() {
           footerBottomRef={footerBottomRef}
           reduceMotion={Boolean(reducedMotion)}
           onReplayTour={handleReplayTour}
+          onOpenContact={(el) => openContactDrawer(null, el)}
         />
       </div>
 
@@ -1694,11 +2138,16 @@ function App() {
               <span className="hero-line-mask"><span className="hero-line">marketing and</span></span>
               <span className="hero-line-mask"><span className="hero-line">software systems.</span></span>
             </h1>
-            <span className="hero-badge" aria-hidden="true">
-              <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
-                <path d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
-              </svg>
-            </span>
+            <div className="hero-badge-row">
+              <span className="hero-badge" aria-hidden="true">
+                <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+                  <path d="M23 16h34v11H36v9h18v11H36v17H23V16Z" />
+                </svg>
+              </span>
+              <span className="hero-spn-link">
+                <AmazonGoldBadge size="sm" suffix="SPN" />
+              </span>
+            </div>
           </div>
 
           <div className="take-tour-wrap loop-take-tour" ref={loopTourWrapRef}>
@@ -1711,6 +2160,26 @@ function App() {
       )}
 
       <ReplayBurstOverlay burstId={replayBurstId} />
+
+      <CaseStudyDrawer
+        product={activeProduct}
+        onClose={closeCaseStudyDrawer}
+        onInquire={(serviceLabel) => openContactDrawer(serviceLabel)}
+      />
+
+      <ContactDrawer
+        open={contactOpen}
+        initialService={contactService}
+        onClose={closeContactDrawer}
+        onCopyEmail={copyDirectEmail}
+      />
+
+      {toastMessage && (
+        <div className="global-toast" role="status" aria-live="polite">
+          <Check size={14} aria-hidden="true" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
 
       {tourActive && (
         <div className="tour-hud" role="status" aria-live="polite">

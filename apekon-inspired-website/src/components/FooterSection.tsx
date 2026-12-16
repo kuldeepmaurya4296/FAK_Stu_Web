@@ -163,6 +163,7 @@ export default function FooterSection({
   footerBottomRef,
   reduceMotion,
   onReplayTour,
+  onOpenContact,
 }: {
   emailWipeRef: MutableRefObject<FooterEmailWipeHandle | null>
   emailBoxRef: MutableRefObject<HTMLDivElement | null>
@@ -170,6 +171,7 @@ export default function FooterSection({
   footerBottomRef?: MutableRefObject<HTMLDivElement | null>
   reduceMotion: boolean
   onReplayTour: () => void
+  onOpenContact?: (triggerEl?: HTMLElement | null) => void
 }) {
   const [copied, setCopied] = useState(false)
   const copyTimerRef = useRef<number | null>(null)
@@ -184,6 +186,18 @@ export default function FooterSection({
   }, [])
 
   const handleEmailClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      onOpenContact &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.shiftKey &&
+      !e.altKey &&
+      e.button === 0
+    ) {
+      e.preventDefault()
+      onOpenContact(e.currentTarget)
+      return
+    }
     if (navigator.clipboard?.writeText) {
       e.preventDefault()
       navigator.clipboard.writeText(email).then(
@@ -221,9 +235,9 @@ export default function FooterSection({
               href={`mailto:${email}`}
               className="footer-email-link"
               data-cursor="magnetic"
-              data-cursor-label={copied ? 'COPIED ✓' : 'COPY EMAIL'}
+              data-cursor-label={copied ? 'COPIED ✓' : "LET'S TALK"}
               onClick={handleEmailClick}
-              aria-label={`Copy or email ${email}`}
+              aria-label={`Open inquiry drawer or email ${email}`}
             >
               {email}
             </a>
@@ -238,31 +252,18 @@ export default function FooterSection({
       </div>
 
       <div className="footer-bottom-bar" ref={footerBottomRef}>
-        <div className="footer-bar-left">
-          <span className="footer-social-label">FOLLOW</span>
-          <a href={brand.social.fakhriIt} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            WEBSITE ↗
+        <div className="footer-bar-left" aria-label="Verified external Fakhri portals">
+          <a href={brand.social.fakhriIt} target="_blank" rel="noopener noreferrer" data-cursor="magnetic">
+            FAKHRI IT ↗
           </a>
-          <a href={brand.social.whatsapp} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            WHATSAPP ↗
+          <a href={brand.social.flexsell} target="_blank" rel="noopener noreferrer" data-cursor="magnetic">
+            FLEXSELL ↗
           </a>
-          <a href={brand.social.amazonSpn} target="_blank" rel="noreferrer" data-cursor="magnetic">
+          <a href={brand.social.amazonSpn} target="_blank" rel="noopener noreferrer" data-cursor="magnetic">
             AMAZON SPN ↗
           </a>
-          <a href={brand.social.instagram} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            INSTAGRAM ↗
-          </a>
-          <a href={brand.social.facebook} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            FACEBOOK ↗
-          </a>
-          <a href={brand.social.linkedin} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            LINKEDIN ↗
-          </a>
-          <a href={brand.social.youtube} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            YOUTUBE ↗
-          </a>
-          <a href={brand.social.x} target="_blank" rel="noreferrer" data-cursor="magnetic">
-            X ↗
+          <a href={brand.social.whatsapp} target="_blank" rel="noopener noreferrer" data-cursor="magnetic">
+            WHATSAPP ↗
           </a>
         </div>
 

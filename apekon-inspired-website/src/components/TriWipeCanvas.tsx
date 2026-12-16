@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 
 /**
  * Lightweight Canvas 2D triangular wireframe wipe rendered when a card or CTA settles into focus.
- * Capped at dpr 1.5 and hides + stops rAF cleanly when idle.
+ * Capped at dpr 1.5, observes container resizes, and uses a subtle translucent lattice when unrevealed
+ * so underlying media never turns into a solid blank placeholder.
  */
 export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -14,20 +15,30 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const rect = canvas.getBoundingClientRect()
-    const w = Math.max(1, rect.width || 480)
-    const h = Math.max(1, rect.height || 360)
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    canvas.width = Math.round(w * dpr)
-    canvas.height = Math.round(h * dpr)
+    let metrics = { w: 480, h: 360, dpr: Math.min(window.devicePixelRatio || 1, 1.5) }
+    const syncSize = () => {
+      const rect = canvas.getBoundingClientRect()
+      const w = Math.max(1, rect.width || 480)
+      const h = Math.max(1, rect.height || 360)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      metrics = { w, h, dpr }
+      const pw = Math.round(w * dpr)
+      const ph = Math.round(h * dpr)
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw
+        canvas.height = ph
+      }
+    }
+    syncSize()
 
-    const side = 42
-    const triH = (side * Math.sqrt(3)) / 2
-    const half = side * 0.5
-    const cols = Math.ceil(w / half) + 3
-    const rows = Math.ceil(h / triH) + 2
+    const drawGrid = (progress: number, alphaScale: number, idleOverlay = false) => {
+      const { w, h, dpr } = metrics
+      const side = 42
+      const triH = (side * Math.sqrt(3)) / 2
+      const half = side * 0.5
+      const cols = Math.ceil(w / half) + 3
+      const rows = Math.ceil(h / triH) + 2
 
-    const drawGrid = (progress: number, alphaScale: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
       if (alphaScale <= 0.005) return
@@ -55,6 +66,18 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
           const diff = diagPos - wave
           const intensity = Math.max(0, 1 - Math.abs(diff) / band)
 
+          if (idleOverlay) {
+            ctx.beginPath()
+            ctx.moveTo(x0, y0)
+            ctx.lineTo(x1, y1)
+            ctx.lineTo(x2, y2)
+            ctx.closePath()
+            ctx.strokeStyle = 'rgba(136, 8, 8, 0.12)'
+            ctx.lineWidth = 0.75
+            ctx.stroke()
+            continue
+          }
+
           if (intensity > 0.02 || diagPos > wave) {
             ctx.beginPath()
             ctx.moveTo(x0, y0)
@@ -63,7 +86,7 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
             ctx.closePath()
 
             if (diagPos > wave) {
-              ctx.fillStyle = `rgba(248, 248, 248, ${(0.92 * alphaScale).toFixed(3)})`
+              ctx.fillStyle = `rgba(248, 248, 248, ${(0.22 * alphaScale).toFixed(3)})`
               ctx.fill()
             }
             if (intensity > 0.02) {
@@ -76,11 +99,24 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
       }
     }
 
+    const onResize = () => {
+      syncSize()
+      if (!revealed) {
+        drawGrid(0, 1, true)
+      }
+    }
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
+    ro?.observe(canvas)
+    window.addEventListener('resize', onResize, { passive: true })
+
     if (!revealed) {
       canvas.style.visibility = 'visible'
-      drawGrid(0, 1)
+      drawGrid(0, 1, true)
       prevRevealedRef.current = false
-      return
+      return () => {
+        ro?.disconnect()
+        window.removeEventListener('resize', onResize)
+      }
     }
 
     const justEntered = !prevRevealedRef.current
@@ -88,7 +124,10 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
     if (!justEntered) {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       canvas.style.visibility = 'hidden'
-      return
+      return () => {
+        ro?.disconnect()
+        window.removeEventListener('resize', onResize)
+      }
     }
 
     canvas.style.visibility = 'visible'
@@ -99,7 +138,7 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
       const raw = Math.min(1, (now - start) / duration)
       const eased = 1 - Math.pow(1 - raw, 3)
       const fade = raw < 0.8 ? 1 : Math.max(0, 1 - (raw - 0.8) / 0.2)
-      drawGrid(eased, fade)
+      drawGrid(eased, fade, false)
       if (raw < 1) {
         rafId = requestAnimationFrame(tick)
       } else {
@@ -108,7 +147,11 @@ export function TriWipeCanvas({ revealed }: { revealed: boolean }) {
       }
     }
     rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
+    return () => {
+      cancelAnimationFrame(rafId)
+      ro?.disconnect()
+      window.removeEventListener('resize', onResize)
+    }
   }, [revealed])
 
   return <canvas ref={canvasRef} className="tri-wireframe-overlay" aria-hidden="true" />

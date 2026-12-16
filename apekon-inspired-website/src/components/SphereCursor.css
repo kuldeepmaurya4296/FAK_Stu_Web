@@ -24,71 +24,108 @@ body.custom-cursor-ready textarea {
   cursor: text !important;
 }
 
+/* Outer Apekon-style morphing SVG ring (60x60 viewBox, centered via -30px offset in JS) */
 .sphere-cursor__ring {
   position: fixed;
   top: 0;
   left: 0;
-  width: 0;
-  height: 0;
+  width: 60px;
+  height: 60px;
   opacity: 0;
   will-change: transform, opacity;
+  pointer-events: none;
 }
 
 .sphere-cursor__svg {
-  position: absolute;
-  left: -140px;
-  top: -70px;
-  width: 280px;
-  height: 140px;
+  display: block;
+  width: 60px;
+  height: 60px;
+  max-width: none !important;
   overflow: visible;
   pointer-events: none;
 }
 
 .sphere-cursor__path {
-  fill: rgba(20, 20, 20, 0.04);
-  stroke: rgba(20, 20, 20, 0.88);
+  fill: rgba(20, 20, 20, 0.03);
+  stroke: rgba(20, 20, 20, 0.85);
   stroke-width: 1.25;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  transition: stroke 0.25s ease, fill 0.25s ease;
+  transition: stroke 0.22s ease, fill 0.22s ease, filter 0.22s ease;
 }
 
 .sphere-cursor__ring.is-hover-sphere .sphere-cursor__path {
-  stroke: #c91d1d;
-  fill: rgba(201, 29, 29, 0.06);
+  stroke: var(--brand-red, #880808);
+  fill: rgba(136, 8, 8, 0.06);
 }
 
 .sphere-cursor__ring.is-hover-element .sphere-cursor__path {
-  stroke: #c91d1d;
-  fill: rgba(201, 29, 29, 0.08);
+  stroke: var(--brand-red, #880808);
+  fill: rgba(136, 8, 8, 0.07);
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.94));
 }
 
-.sphere-cursor__dot {
+/* Inner Apekon triangle pointer + play / pause SVGs (20x20 box) */
+.cursor__ball--small {
   position: fixed;
   top: 0;
   left: 0;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  margin-top: -2.5px;
-  border-radius: 50%;
-  background: #c91d1d;
-  box-shadow: 0 0 8px rgba(201, 29, 29, 0.45);
+  width: 20px;
+  height: 20px;
   opacity: 0;
   will-change: transform, opacity;
-  transition: background-color 0.22s ease, box-shadow 0.22s ease;
+  pointer-events: none;
 }
 
-.sphere-cursor__dot.is-hover-sphere {
-  background: #c91d1d;
-  box-shadow: 0 0 10px rgba(201, 29, 29, 0.72);
+.cursor__glyph {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  max-width: none !important;
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.78);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.sphere-cursor__dot.is-playing {
-  background: #c91d1d;
-  box-shadow: 0 0 12px rgba(201, 29, 29, 0.82);
+.cursor__glyph--default polygon {
+  fill: var(--brand-red, #880808);
+  stroke: rgba(255, 255, 255, 0.86);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
 }
 
+.cursor__glyph--play path {
+  stroke: var(--brand-red, #880808);
+}
+
+.cursor__glyph--pause rect {
+  fill: var(--brand-red, #880808);
+}
+
+.cursor__ball--small.is-glyph-default .cursor__glyph--default,
+.cursor__ball--small.is-glyph-hover .cursor__glyph--default {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cursor__ball--small.is-glyph-hover .cursor__glyph--default {
+  opacity: 0.72;
+  transform: scale(0.88);
+}
+
+.cursor__ball--small.is-glyph-play .cursor__glyph--play {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cursor__ball--small.is-glyph-pause .cursor__glyph--pause {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Tooltip pill */
 .sphere-cursor__pill {
   position: fixed;
   top: 0;
@@ -99,8 +136,8 @@ body.custom-cursor-ready textarea {
   padding: 7px 13px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(20, 20, 20, 0.24);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(136, 8, 8, 0.24);
+  box-shadow: 0 10px 28px rgba(20, 12, 12, 0.14);
   color: #141414;
   font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
@@ -114,44 +151,33 @@ body.custom-cursor-ready textarea {
 }
 
 .sphere-cursor__pill.is-playing {
-  border-color: rgba(201, 29, 29, 0.65);
+  border-color: rgba(136, 8, 8, 0.58);
 }
 
 .sphere-cursor__glyph {
-  color: #c91d1d;
+  color: var(--brand-red, #880808);
   font-size: 10px;
   line-height: 1;
 }
 
-/* Inverted #141414 Black + #880808 Red cursor across all White sections (01-06) */
 .sphere-cursor-root.is-light-surface .sphere-cursor__path {
-  fill: rgba(20, 20, 20, 0.03);
-  stroke: rgba(20, 20, 20, 0.88);
+  fill: rgba(20, 20, 20, 0.025);
+  stroke: rgba(20, 20, 20, 0.86);
 }
 
 .sphere-cursor-root.is-light-surface .sphere-cursor__ring.is-hover-element .sphere-cursor__path {
-  stroke: #880808;
+  stroke: #141414;
   fill: rgba(136, 8, 8, 0.06);
+  filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.96)) drop-shadow(0 0 1px rgba(136, 8, 8, 0.55));
 }
 
-.sphere-cursor-root.is-light-surface .sphere-cursor__dot {
-  background: #880808;
-  box-shadow: 0 0 8px rgba(136, 8, 8, 0.45);
-}
-
-.sphere-cursor-root.is-light-surface .sphere-cursor__pill {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(20, 20, 20, 0.24);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-  color: #141414;
-}
-
-.sphere-cursor-root.is-light-surface .sphere-cursor__glyph {
-  color: #880808;
-}
-
-@media (hover: none), (pointer: coarse) {
+@media (max-width: 800px), (hover: none), (pointer: coarse) {
   .sphere-cursor-root {
-    display: none;
+    display: none !important;
+  }
+
+  body.custom-cursor-ready,
+  body.custom-cursor-ready * {
+    cursor: auto !important;
   }
 }

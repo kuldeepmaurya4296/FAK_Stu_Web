@@ -65,6 +65,7 @@ export default function FounderSection({
   entered = false,
   reduceMotion = false,
   onNavigate,
+  onOpenContact,
 }: {
   imageSrc?: string
   firstName?: string
@@ -74,6 +75,7 @@ export default function FounderSection({
   entered?: boolean
   reduceMotion?: boolean
   onNavigate?: (href: string) => void
+  onOpenContact?: (triggerEl?: HTMLElement | null) => void
 }) {
   const [leaderIdx, setLeaderIdx] = useState(0)
   const activeLeader = ORGANIZATION_LEADERSHIP[leaderIdx] || ORGANIZATION_LEADERSHIP[0]
@@ -90,6 +92,7 @@ export default function FounderSection({
   const boxRectRef = useRef({ left: 0, top: 0, width: 340, height: 453 })
   const enteredAtRef = useRef<number | null>(null)
   const [imgStatus, setImgStatus] = useState<'loading' | 'loaded' | 'missing'>('loading')
+  const [useCors, setUseCors] = useState(true)
 
   const syncPhotoBuffer = useCallback((w: number, h: number) => {
     const img = imgRef.current
@@ -398,43 +401,44 @@ export default function FounderSection({
               aria-label={`Portrait of ${resolvedFirstName} ${resolvedLastName}`}
             >
               <img
-                key={resolvedImageSrc}
+                key={`${resolvedImageSrc}-${useCors ? 'cors' : 'nocors'}`}
                 ref={imgRef}
                 src={resolvedImageSrc}
-                crossOrigin="anonymous"
+                crossOrigin={useCors ? 'anonymous' : undefined}
                 alt={`${resolvedFirstName} ${resolvedLastName} — ${activeLeader.role}`}
+                loading="lazy"
+                decoding="async"
                 className={`founder-photo ${imgStatus === 'missing' ? 'is-missing' : ''}`}
                 onLoad={() => {
                   setImgStatus('loaded')
                   const rect = portraitRef.current?.getBoundingClientRect()
                   if (rect && rect.width > 0) syncPhotoBuffer(rect.width, rect.height)
                 }}
-                onError={() => setImgStatus('missing')}
+                onError={() => {
+                  if (useCors) {
+                    setUseCors(false)
+                    setImgStatus('loading')
+                  } else {
+                    setImgStatus('missing')
+                  }
+                }}
               />
               {imgStatus === 'missing' && (
-                <div className="founder-photo-fallback" aria-hidden="true" />
+                <div className="founder-photo-fallback" aria-hidden="true">
+                  <span className="founder-photo-fallback__monogram">
+                    {`${resolvedFirstName.charAt(0)}${resolvedLastName.charAt(0)}`.toUpperCase()}
+                  </span>
+                  <span className="founder-photo-fallback__role">{activeLeader.role}</span>
+                </div>
               )}
               <div className="founder-photo-vignette" aria-hidden="true" />
               <canvas ref={canvasRef} className="founder-tri-canvas" />
             </div>
-            <div className="founder-nameplate" aria-hidden="true">
+            <h2 className="founder-nameplate">
               <span className="founder-nameplate__first">{resolvedFirstName}</span>
               <span className="founder-nameplate__last">{resolvedLastName}</span>
               <span className="founder-nameplate__role">{activeLeader.role}</span>
-            </div>
-          </div>
-
-          <div className="founder-typography-layer" aria-label={`${resolvedFirstName} ${resolvedLastName}`}>
-            <div className="founder-name-wrap founder-name-wrap--first">
-              <h2 className="founder-name-line founder-name-line--first">
-                {resolvedFirstName}
-              </h2>
-            </div>
-            <div className="founder-name-wrap founder-name-wrap--last">
-              <h2 className="founder-name-line founder-name-line--last">
-                {resolvedLastName}
-              </h2>
-            </div>
+            </h2>
           </div>
           </div>
         </div>
@@ -454,6 +458,7 @@ export default function FounderSection({
                     aria-pressed={isSelected}
                     onClick={() => {
                       setImgStatus('loading')
+                      setUseCors(true)
                       setLeaderIdx(idx)
                     }}
                   >
@@ -522,7 +527,10 @@ export default function FounderSection({
                 href="#contact"
                 data-cursor="magnetic"
                 onClick={(e) => {
-                  if (onNavigate) {
+                  if (onOpenContact) {
+                    e.preventDefault()
+                    onOpenContact(e.currentTarget)
+                  } else if (onNavigate) {
                     e.preventDefault()
                     onNavigate('#contact')
                   }
