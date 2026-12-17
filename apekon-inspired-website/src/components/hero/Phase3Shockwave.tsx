@@ -315,8 +315,8 @@ export const Phase3ShockwaveCanvas = forwardRef<Phase3ShockwaveHandle>(
         ctx.closePath()
 
         ctx.fillStyle = isWhite
-          ? `rgba(255, 255, 255, ${cellAlpha.toFixed(3)})`
-          : `rgba(5, 5, 6, ${cellAlpha.toFixed(3)})`
+          ? `rgba(255, 255, 255, ${(cellAlpha * 0.88).toFixed(3)})`
+          : `rgba(235, 232, 255, ${(cellAlpha * 0.52).toFixed(3)})`
         ctx.fill()
 
         if (smoothFalloff > 0.26) {
@@ -329,9 +329,9 @@ export const Phase3ShockwaveCanvas = forwardRef<Phase3ShockwaveHandle>(
       ctx.lineWidth = 1.25
 
       const channels: Array<{ dx: number; dy: number; color: string }> = [
-        { dx: 1.8, dy: -0.8, color: 'rgba(201, 29, 29, ' },
+        { dx: 1.8, dy: -0.8, color: 'rgba(255, 142, 110, ' },
         { dx: 0, dy: 0, color: 'rgba(255, 255, 255, ' },
-        { dx: -1.8, dy: 0.8, color: 'rgba(17, 17, 17, ' },
+        { dx: -1.8, dy: 0.8, color: 'rgba(139, 124, 255, ' },
       ]
 
       for (let ch = 0; ch < channels.length; ch++) {

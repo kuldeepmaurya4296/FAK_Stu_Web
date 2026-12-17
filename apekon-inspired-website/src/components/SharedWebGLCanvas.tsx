@@ -5,11 +5,11 @@ import * as THREE from 'three'
 import { Footer3DGroup } from './footer/Footer3DGroup'
 import { Dust, SilkBackdropPlane } from './hero/DarkSceneBackdrop'
 import {
-  MorphingSphere,
+  HalftoneSilhouette,
   type ScrollStageRef,
   type SphereProjectionUpdate,
   type SphereScreenState,
-} from './hero/MorphingSphere'
+} from './hero/HalftoneSilhouette'
 import { TriangleImplosion } from './hero/TriangleImplosion'
 
 function SharedScene({
@@ -120,12 +120,12 @@ function SharedScene({
     const ctx = gsap.context(() => {
       const tl = gsap.timeline()
       tl.set(state, { implode: 0, gridIntensity: 0, sphereReveal: 0, condenseFlash: 0 })
-        .to(state, { gridIntensity: 1, duration: 0.14, ease: 'sine.out' }, 0)
-        .to(state, { implode: 1, duration: 1.08, ease: 'power2.inOut' }, 0)
-        .to(state, { sphereReveal: 1, duration: 0.92, ease: 'power3.out' }, 0.24)
-        .to(state, { condenseFlash: 1, duration: 0.22, ease: 'power2.out' }, 0.72)
-        .to(state, { condenseFlash: 0, duration: 0.44, ease: 'power2.out' }, 0.94)
-        .to(state, { gridIntensity: 0, duration: 0.36, ease: 'power2.in' }, 0.86)
+        .to(state, { gridIntensity: 0.42, duration: 0.18, ease: 'sine.out' }, 0)
+        .to(state, { implode: 1, duration: 1.25, ease: 'power2.inOut' }, 0)
+        .to(state, { sphereReveal: 1, duration: 1.48, ease: 'power2.out' }, 0.05)
+        .to(state, { condenseFlash: 1, duration: 0.24, ease: 'power2.out' }, 1.05)
+        .to(state, { condenseFlash: 0, duration: 0.48, ease: 'power2.out' }, 1.29)
+        .to(state, { gridIntensity: 0, duration: 0.36, ease: 'power2.in' }, 1.02)
     })
 
     return () => ctx.revert()
@@ -181,7 +181,7 @@ function SharedScene({
           loopScrollRef={loopScrollRef}
           sphereCenterNDC={sphereCenterNDC}
         />
-        <MorphingSphere
+        <HalftoneSilhouette
           inView={sphereGroupVisible}
           loopActive={loopActive}
           loopScrollRef={loopScrollRef}

@@ -3,7 +3,7 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from 'framer-motion'
-import { Accessibility, ArrowDown, ArrowUp, Check, ChevronUp, ExternalLink, Menu, X } from 'lucide-react'
+import { Accessibility, ArrowDown, ArrowRight, ArrowUp, Check, ChevronUp, ExternalLink, Menu, X } from 'lucide-react'
 import { brand } from './config/brand'
 import { navigation } from './config/navigation'
 import { services } from './data/services'
@@ -19,7 +19,8 @@ import FooterSection, { type FooterEmailWipeHandle } from './components/FooterSe
 import { ReplayBurstOverlay } from './components/ReplayBurstOverlay'
 import { ScrambleText } from './components/ScrambleText'
 import SphereCursor from './components/SphereCursor'
-import type { SphereScreenState } from './components/hero/MorphingSphere'
+import type { SphereScreenState } from './components/hero/HalftoneSilhouette'
+import { StaticHalftoneSilhouette } from './components/hero/StaticHalftoneSilhouette'
 import {
   LightSilkCanvas,
   Phase3ShockwaveCanvas,
@@ -170,7 +171,7 @@ function App() {
   const lastFocusRef = useRef<HTMLElement | null>(null)
   const toastTimerRef = useRef<number | null>(null)
   const lenisRef = useRef<Lenis | null>(null)
-  const scrollStateRef = useRef({ phase1: 0, phase2: 0, phase3: 0, sphereScale: 1 })
+  const scrollStateRef = useRef({ phase1: 0, phase2: 0, phase3: 0, sphereScale: 1, expand: 0 })
   const stageRef = useRef<HTMLElement>(null)
   const heroCopyRef = useRef<HTMLDivElement>(null)
   const heroStatementRef = useRef<HTMLDivElement>(null)
@@ -429,12 +430,12 @@ function App() {
       tl.to(scrollProxy, { y: 0, duration: 0.7, ease: 'power2.inOut' })
     }
 
-    // Hold on the Hero while HeroCanvas performs the 3D sphere close-up zoom & orbit, then scrub Phases 1 -> 2 -> 3
+    // Hold on the Hero while HeroCanvas performs the 3D halftone silhouette close-up zoom & orbit, then scrub Phases 1 -> 2 -> 3
     tl.to({}, { duration: 2.35 })
       .call(() => setTourStage('01 / LIQUID STATEMENT'))
       .to(scrollProxy, { y: yPhase1, duration: 1.55, ease: 'power1.inOut' })
       .to({}, { duration: 0.75 })
-      .call(() => setTourStage('01 / OBSIDIAN CORE'))
+      .call(() => setTourStage('01 / HALFTONE CORE'))
       .to(scrollProxy, { y: yPhase2, duration: 1.35, ease: 'power1.inOut' })
       .call(() => setTourStage('01 / POINT OF VIEW'))
       .to(scrollProxy, { y: yPov, duration: 1.55, ease: 'power1.out' })
@@ -648,7 +649,7 @@ function App() {
     const context = gsap.context(() => {
       const reduceMotion = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reduceMotion) {
-        gsap.set('.header, .hud-navigation a, .orb-wrap, .hero-line, .hero-badge, .hero-spn-link, .take-tour, .hero-status, .hud-section-label, .reveal, .service, .industry-slide-col, .industry-cta-inner, .industries-track, .founder-portrait-frame, .founder-nameplate__first, .founder-nameplate__last, .founder-hero-stage', {
+        gsap.set('.header, .hud-navigation a, .orb-wrap, .hero-line, .hero-subtitle, .hero-cta-row, .hero-badge, .hero-spn-link, .take-tour, .hero-status, .hud-section-label, .reveal, .service, .industry-slide-col, .industry-cta-inner, .industries-track, .founder-portrait-frame, .founder-nameplate__first, .founder-nameplate__last, .founder-hero-stage', {
           clearProps: 'all', opacity: 1, x: 0, y: 0, yPercent: 0, scale: 1, rotation: 0, rotationX: 0,
         })
         gsap.set('.founder-bio-word', { clearProps: 'all', color: '#141414', opacity: 1 })
@@ -674,6 +675,7 @@ function App() {
       gsap.set('.hud-navigation a', { y: -8, opacity: 0, force3D: true })
       gsap.set('.hero-line', { yPercent: 112, opacity: 0, force3D: true })
       gsap.set('.orb-wrap', { clearProps: 'transform,opacity', opacity: 1, scale: 1, rotate: 0 })
+      gsap.set('.hero-subtitle, .hero-cta-row', { y: 18, opacity: 0, force3D: true })
       gsap.set('.hero-badge, .hero-spn-link', { scale: 0.75, opacity: 0, force3D: true })
       gsap.set('.take-tour', { y: 18, opacity: 0, force3D: true })
       gsap.set('.hero-status', { y: 18, opacity: 0, force3D: true })
@@ -727,11 +729,13 @@ function App() {
         gsap.timeline({ defaults: { ease: 'power3.out', force3D: true } })
           .to('.hud-navigation a', { y: 0, opacity: 1, duration: 0.42, stagger: 0.05, ease: 'power2.out' }, 0.22)
           .to('.hero-line', { yPercent: 0, opacity: 1, rotationX: 0, duration: 0.62, stagger: 0.075, ease: 'power4.out' }, 0.28)
-          .to('.hero-badge, .hero-spn-link', { scale: 1, opacity: 1, duration: 0.4, stagger: 0.06, ease: 'back.out(1.6)' }, 0.72)
-          .to('.take-tour', { y: 0, opacity: 1, duration: 0.52, ease: 'power2.out' }, 0.64)
+          .to('.hero-subtitle', { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.56)
+          .to('.hero-cta-row', { y: 0, opacity: 1, duration: 0.48, ease: 'power2.out' }, 0.64)
+          .to('.hero-badge, .hero-spn-link', { scale: 1, opacity: 1, duration: 0.4, stagger: 0.06, ease: 'back.out(1.6)' }, 0.74)
+          .to('.take-tour', { y: 0, opacity: 1, duration: 0.52, ease: 'power2.out' }, 0.66)
           .to('.hero-status, .hud-section-label', { y: 0, opacity: 1, duration: 0.52 }, 0.68)
 
-        scheduleImplosion(0.62)
+        scheduleImplosion(0.28)
       }
 
       const alreadyLoaded = !document.querySelector('.preloader')
@@ -753,11 +757,13 @@ function App() {
           const s1 = p1 * p1 * (3 - 2 * p1)
           const s2 = Math.pow(p2, 1.8)
           const sphereScale = 1 + s1 * 0.32 + s2 * 5.25
+          const expand = gsap.utils.clamp(0, 1, p / 0.72)
 
           scrollStateRef.current.phase1 = p1
           scrollStateRef.current.phase2 = p2
           scrollStateRef.current.phase3 = p3
           scrollStateRef.current.sphereScale = sphereScale
+          scrollStateRef.current.expand = expand
 
           if (heroCopyRef.current) {
             const heroOut = Math.min(1, p1 * 1.4)
@@ -772,7 +778,7 @@ function App() {
           }
 
           if (heroStatementRef.current) {
-            const fadeIn = gsap.utils.clamp(0, 1, (p1 - 0.14) / 0.68)
+            const fadeIn = gsap.utils.clamp(0, 1, (p1 - 0.62) / 0.34)
             const inSmooth = fadeIn * fadeIn * (3 - 2 * fadeIn)
             const fadeOut = gsap.utils.clamp(0, 1, p2 / 0.72)
             const stOpacity = inSmooth * (1 - fadeOut)
@@ -1417,7 +1423,7 @@ function App() {
               window.requestAnimationFrame(() => {
                 resetLoopVisuals()
                 footerScrollRef.current = 0
-                scrollStateRef.current = { phase1: 0, phase2: 0, phase3: 0, sphereScale: 1 }
+                scrollStateRef.current = { phase1: 0, phase2: 0, phase3: 0, sphereScale: 1, expand: 0 }
                 servicesApproachRef.current = false
                 servicesAtTopRef.current = false
                 teamEnteredRef.current = false
@@ -1901,8 +1907,8 @@ function App() {
       <div className="pin-host">
         <section className="hero-stage" id="top" ref={stageRef}>
         <div className="hero-dark-layer">
-          <div className="orb-wrap" aria-label="Interactive 3D morphing obsidian sphere">
-            {reducedMotion && <div className="hero-orb-static" />}
+          <div className="orb-wrap" aria-label="Interactive halftone dot-matrix human silhouettes facing each other">
+            {reducedMotion && <StaticHalftoneSilhouette />}
           </div>
 
           <div className="hero-copy" ref={heroCopyRef}>
@@ -1913,6 +1919,18 @@ function App() {
               <span className="hero-line-mask"><span className="hero-line">marketing and</span></span>
               <span className="hero-line-mask"><span className="hero-line">software systems.</span></span>
             </h1>
+            <p className="hero-subtitle">{brand.description}</p>
+            <div className="hero-cta-row">
+              <button
+                type="button"
+                className="hero-cta-pill"
+                data-cursor="magnetic"
+                onClick={() => scrollToSection('#services')}
+              >
+                <ScrambleText text="Explore Ecosystem" />
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            </div>
             <div className="hero-badge-row">
               <span className="hero-badge" aria-hidden="true">
                 <svg viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">

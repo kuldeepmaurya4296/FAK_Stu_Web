@@ -11,9 +11,12 @@ body,
   color: #141414;
 }
 
-#root .hero-orb-static {
-  background: radial-gradient(circle at 32% 24%, #ffffff 0 3%, #5d5e64 13%, #17171a 44%, #050506 76%);
-  box-shadow: -12px -8px 34px rgba(255, 255, 255, 0.08), 18px 22px 48px #000000;
+#root .hero-silhouette-static {
+  background: radial-gradient(circle at 50% 44%, #fcfcfd 0%, #f3f4f7 56%, #e7e9ef 100%);
+}
+
+#root .hero-silhouette-static svg circle {
+  filter: drop-shadow(0 6px 14px rgba(123, 97, 255, 0.14));
 }
 
 #root .pov-light-layer {

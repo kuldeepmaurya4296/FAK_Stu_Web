@@ -35,7 +35,7 @@
   overflow: hidden;
 }
 
-/* Centered single-line statement over 3D sphere (Phases 1-2) */
+/* Centered single-line statement over halftone silhouette (Phases 1-2) */
 .hero-statement {
   position: absolute;
   inset: 0;
@@ -615,14 +615,43 @@
   background: var(--brand-red, #880808);
 }
 
-/* 3D Sphere Stage & Dark Hero Copy */
+/* Halftone Anatomical Bust Stage & Centered Editorial Hero Copy */
 .orb-wrap {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 1;
+  display: grid;
+  place-items: center;
   pointer-events: auto;
+}
+
+.hero-silhouette-static {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-silhouette-static__bust {
+  position: absolute;
+  bottom: 0;
+  height: 88%;
+  width: auto;
+  max-width: 36vw;
+  object-fit: contain;
+  display: block;
+}
+
+.hero-silhouette-static__bust--left {
+  left: 3vw;
+}
+
+.hero-silhouette-static__bust--right {
+  right: 3vw;
+  transform: scaleX(-1);
 }
 
 .orb-wrap canvas {
@@ -634,10 +663,16 @@
 
 .hero-copy {
   position: absolute;
-  left: 22px;
-  bottom: 92px;
+  inset: 0;
+  margin: auto;
+  width: min(680px, calc(100% - 44px));
+  max-width: 680px;
+  height: fit-content;
   z-index: 4;
-  max-width: min(640px, 46vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -645,14 +680,61 @@
 .hero-copy h1 {
   display: flex;
   flex-direction: column;
+  align-items: center;
   margin: 0;
   perspective: 900px;
   font-family: 'Poppins', 'Inter', system-ui, sans-serif;
-  font-size: clamp(34px, 3.35vw, 46px);
+  font-size: clamp(30px, 3.05vw, 46px);
   line-height: 1.04;
   letter-spacing: -0.04em;
   font-weight: 650;
   color: #141414;
+}
+
+.hero-subtitle {
+  margin: 14px 0 0;
+  max-width: 500px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(13.5px, 1.05vw, 15.5px);
+  line-height: 1.5;
+  font-weight: 450;
+  color: #52525b;
+}
+
+.hero-cta-row {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.hero-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid #141414;
+  background: #141414;
+  color: #ffffff;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(20, 20, 20, 0.16);
+  transition: transform 0.25s var(--ease-out), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-cta-pill:hover {
+  transform: translateY(-2px);
+  background: #000000;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.22);
+}
+
+.hero-cta-pill:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .hero-copy h1 span {
@@ -668,7 +750,7 @@
 
 .hero-line {
   display: block;
-  transform-origin: left bottom;
+  transform-origin: center bottom;
   backface-visibility: hidden;
   will-change: transform;
 }
@@ -694,44 +776,36 @@
   position: absolute;
   z-index: 6;
   left: 50%;
-  bottom: 28px;
+  bottom: 24px;
   transform: translate3d(-50%, 0, 0);
   will-change: transform, opacity;
 }
 
 .take-tour {
   position: relative;
-  border: 0;
-  background: transparent;
+  border: 1px solid rgba(20, 20, 20, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #141414;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px;
+  padding: 5px 16px 5px 6px;
+  box-shadow: 0 8px 24px rgba(20, 20, 20, 0.06);
   font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
   cursor: pointer;
-  transition: opacity 0.25s ease;
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
 }
 
-.take-tour::after {
-  content: '';
-  position: absolute;
-  left: 48px;
-  right: 10px;
-  bottom: 1px;
-  height: 1px;
-  background: var(--brand-red, #880808);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.35s var(--ease-out);
-}
-
-.take-tour:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+.take-tour:hover {
+  border-color: var(--brand-red, #880808);
+  color: var(--brand-red, #880808);
 }
 
 .take-tour.is-active {
@@ -2327,8 +2401,9 @@ html.a11y-reduced-motion .spn-pin {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
 .hero-badge-row .hero-badge {
@@ -3187,15 +3262,16 @@ html.a11y-reduced-motion .spn-seal-inner-group {
   }
 
   .hero-copy {
-    left: 16px;
-    bottom: 104px;
-    max-width: calc(100% - 32px);
+    width: calc(100% - 32px);
+    max-width: 680px;
+    padding-bottom: 44px;
   }
 
   .hero-copy h1 {
     font-size: 30px;
-    line-height: 1.02;
-    letter-spacing: -1.8px;
+    line-height: 1.04;
+    letter-spacing: -0.038em;
+    text-shadow: 0 2px 18px rgba(255, 255, 255, 0.92), 0 0 6px rgba(255, 255, 255, 0.85);
   }
 
   .hero-badge {

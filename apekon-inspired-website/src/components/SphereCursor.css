@@ -24,160 +24,29 @@ body.custom-cursor-ready textarea {
   cursor: text !important;
 }
 
-/* Outer Apekon-style morphing SVG ring (60x60 viewBox, centered via -30px offset in JS) */
-.sphere-cursor__ring {
+.sphere-cursor__dot {
   position: fixed;
   top: 0;
   left: 0;
-  width: 60px;
-  height: 60px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #111111;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.72), 0 2px 8px rgba(0, 0, 0, 0.16);
   opacity: 0;
-  will-change: transform, opacity;
   pointer-events: none;
-}
-
-.sphere-cursor__svg {
-  display: block;
-  width: 60px;
-  height: 60px;
-  max-width: none !important;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.sphere-cursor__path {
-  fill: rgba(20, 20, 20, 0.03);
-  stroke: rgba(20, 20, 20, 0.85);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  transition: stroke 0.22s ease, fill 0.22s ease, filter 0.22s ease;
-}
-
-.sphere-cursor__ring.is-hover-sphere .sphere-cursor__path {
-  stroke: var(--brand-red, #880808);
-  fill: rgba(136, 8, 8, 0.06);
-}
-
-.sphere-cursor__ring.is-hover-element .sphere-cursor__path {
-  stroke: var(--brand-red, #880808);
-  fill: rgba(136, 8, 8, 0.07);
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.94));
-}
-
-/* Inner Apekon triangle pointer + play / pause SVGs (20x20 box) */
-.cursor__ball--small {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 20px;
-  height: 20px;
-  opacity: 0;
+  transform-origin: center center;
   will-change: transform, opacity;
-  pointer-events: none;
+  transition: background-color 0.2s ease;
 }
 
-.cursor__glyph {
-  position: absolute;
-  inset: 0;
-  width: 20px;
-  height: 20px;
-  max-width: none !important;
-  overflow: visible;
-  opacity: 0;
-  transform: scale(0.78);
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+.sphere-cursor__dot.is-interactive {
+  background: #111111;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
-.cursor__glyph--default polygon {
-  fill: var(--brand-red, #880808);
-  stroke: rgba(255, 255, 255, 0.86);
-  stroke-width: 1.1;
-  stroke-linejoin: round;
-}
-
-.cursor__glyph--play path {
-  stroke: var(--brand-red, #880808);
-}
-
-.cursor__glyph--pause rect {
-  fill: var(--brand-red, #880808);
-}
-
-.cursor__ball--small.is-glyph-default .cursor__glyph--default,
-.cursor__ball--small.is-glyph-hover .cursor__glyph--default {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.cursor__ball--small.is-glyph-hover .cursor__glyph--default {
-  opacity: 0.72;
-  transform: scale(0.88);
-}
-
-.cursor__ball--small.is-glyph-play .cursor__glyph--play {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.cursor__ball--small.is-glyph-pause .cursor__glyph--pause {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Tooltip pill */
-.sphere-cursor__pill {
-  position: fixed;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(136, 8, 8, 0.24);
-  box-shadow: 0 10px 28px rgba(20, 12, 12, 0.14);
-  color: #141414;
-  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  will-change: transform, opacity;
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-.sphere-cursor__pill.is-playing {
-  border-color: rgba(136, 8, 8, 0.58);
-}
-
-.sphere-cursor__glyph {
-  color: var(--brand-red, #880808);
-  font-size: 10px;
-  line-height: 1;
-}
-
-.sphere-cursor-root.is-light-surface .sphere-cursor__path {
-  fill: rgba(20, 20, 20, 0.025);
-  stroke: rgba(20, 20, 20, 0.86);
-}
-
-.sphere-cursor-root.is-light-surface .sphere-cursor__ring.is-hover-element .sphere-cursor__path {
-  stroke: #141414;
-  fill: rgba(136, 8, 8, 0.06);
-  filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.96)) drop-shadow(0 0 1px rgba(136, 8, 8, 0.55));
-}
-
-@media (max-width: 800px), (hover: none), (pointer: coarse) {
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .sphere-cursor-root {
     display: none !important;
-  }
-
-  body.custom-cursor-ready,
-  body.custom-cursor-ready * {
-    cursor: auto !important;
   }
 }
