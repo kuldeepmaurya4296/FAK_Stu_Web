@@ -482,6 +482,7 @@ export default function FounderSection({
             </p>
 
             <div
+              className="founder-testimonials"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -491,7 +492,7 @@ export default function FounderSection({
               }}
             >
               {PUBLISHED_TESTIMONIALS.map((quote) => (
-                <div key={quote.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div className="founder-testimonial" key={quote.id} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <span style={{ fontSize: '14px', lineHeight: 1.45, color: '#141414', fontWeight: 500 }}>
                     &ldquo;{quote.quote}&rdquo;
                   </span>
@@ -511,6 +512,7 @@ export default function FounderSection({
             </div>
 
             <div
+              className="founder-partner-brands"
               style={{
                 fontFamily: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace',
                 fontSize: '10px',

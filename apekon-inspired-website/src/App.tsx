@@ -871,6 +871,71 @@ function App() {
       // Update HUD theme & label across lower content sections (dark 02 -> light/dark 03 -> dark 04 -> dark 05-06)
       const servicesSection = document.querySelector<HTMLElement>('#services')
       if (servicesSection) {
+        const offerSplit = servicesSection.querySelector<HTMLElement>('.offer-split')
+        const offerOdometer = servicesSection.querySelector<HTMLElement>('.offer-odometer-col')
+        if (offerSplit && offerOdometer && window.matchMedia('(min-width: 901px)').matches) {
+          ScrollTrigger.create({
+            trigger: offerSplit,
+            start: 'top 52%',
+            end: 'bottom 52%',
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const splitRect = offerSplit.getBoundingClientRect()
+              if (splitRect.top <= 20 && splitRect.bottom > window.innerHeight * 0.52) {
+                const rect = offerOdometer.getBoundingClientRect()
+                offerOdometer.style.position = 'fixed'
+                offerOdometer.style.left = `${rect.left}px`
+                offerOdometer.style.top = `${Math.round(window.innerHeight * 0.5 - rect.height * 0.5)}px`
+                offerOdometer.style.width = `${rect.width}px`
+                offerOdometer.style.zIndex = '20'
+              } else if (self.direction < 0 && splitRect.top > 20) {
+                offerOdometer.style.removeProperty('position')
+                offerOdometer.style.removeProperty('left')
+                offerOdometer.style.removeProperty('top')
+                offerOdometer.style.removeProperty('width')
+                offerOdometer.style.removeProperty('z-index')
+              }
+            },
+            onEnter: () => {
+              const splitRect = offerSplit.getBoundingClientRect()
+              if (splitRect.top <= 20) {
+                const rect = offerOdometer.getBoundingClientRect()
+                offerOdometer.style.position = 'fixed'
+                offerOdometer.style.left = `${rect.left}px`
+                offerOdometer.style.top = `${Math.round(window.innerHeight * 0.5 - rect.height * 0.5)}px`
+                offerOdometer.style.width = `${rect.width}px`
+                offerOdometer.style.zIndex = '20'
+              }
+            },
+            onEnterBack: () => {
+              const splitRect = offerSplit.getBoundingClientRect()
+              if (splitRect.top <= 20) {
+                const rect = offerOdometer.getBoundingClientRect()
+                offerOdometer.style.position = 'fixed'
+                offerOdometer.style.left = `${rect.left}px`
+                offerOdometer.style.top = `${Math.round(window.innerHeight * 0.5 - rect.height * 0.5)}px`
+                offerOdometer.style.width = `${rect.width}px`
+                offerOdometer.style.zIndex = '20'
+              }
+            },
+            onLeave: () => {
+              offerOdometer.style.removeProperty('position')
+              offerOdometer.style.removeProperty('left')
+              offerOdometer.style.removeProperty('top')
+              offerOdometer.style.removeProperty('width')
+              offerOdometer.style.removeProperty('z-index')
+            },
+            onLeaveBack: () => {
+              offerOdometer.style.removeProperty('position')
+              offerOdometer.style.removeProperty('left')
+              offerOdometer.style.removeProperty('top')
+              offerOdometer.style.removeProperty('width')
+              offerOdometer.style.removeProperty('z-index')
+            },
+          })
+        }
+
         ScrollTrigger.create({
           trigger: servicesSection,
           start: 'top 105%',
@@ -912,6 +977,11 @@ function App() {
       const setServiceActive = (idx: number) => {
         if (activeServiceRef.current !== idx) {
           activeServiceRef.current = idx
+          const odometer = document.querySelector<HTMLElement>('.odometer-track')
+          if (odometer) {
+            odometer.style.transition =
+              'transform 0.85s cubic-bezier(0.16, 1, 0.3, 1)'
+          }
           setActiveServiceIdx(idx)
         }
       }
