@@ -7,7 +7,7 @@ A responsive React/Vite/TypeScript recreation of the editorial, animated visual 
 - React 18
 - Vite
 - TypeScript
-- Tailwind CSS
+- Tailwind CSS 
 - React Router
 - GSAP and ScrollTrigger
 - Framer Motion
